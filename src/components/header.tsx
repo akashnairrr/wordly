@@ -124,7 +124,8 @@ export function Header({ lang: pageLang }: HeaderProps) {
             </Box>
           </Box>
           <Box sx={{ flex: 1, display: { md: "none" } }} />
-          <LanguageSelect size="small" value={pageLang ?? chosen ?? ""} onChange={switchTo} />
+          {/* The home page has its own picker in the search bar. */}
+          {path !== "/" && <LanguageSelect size="small" value={pageLang ?? chosen ?? ""} onChange={switchTo} />}
           <DarkModeToggle />
         </Toolbar>
       </AppBar>
