@@ -53,17 +53,20 @@ export function useDaily(lang: string | null) {
   const stale = !!state && !!lang && isStale(state, lang)
 
   useEffect(() => {
-    if (!stale || !lang || picking.has(lang)) return
+    if (!lang || picking.has(lang)) return
     picking.add(lang)
     fetchIndex(lang)
       .then((index) => {
-        // Checked again: another tab may have picked meanwhile.
-        if (isStale(get(), lang))
+        // Vulgar or offensive words stay in the dictionary but are never daily words.
+        const unsafe = new Set(index.filter((w) => w.sensitive).map((w) => w.id))
+        const today = get().sets[lang]
+        // Checked again: another tab may have picked meanwhile. A set picked before a word was flagged is redone.
+        if (isStale(get(), lang) || today?.ids.some((id) => unsafe.has(id)))
           set(
             pickDaily(
               get(),
               lang,
-              index.map((w) => w.id)
+              index.filter((w) => !unsafe.has(w.id)).map((w) => w.id)
             )
           )
       })

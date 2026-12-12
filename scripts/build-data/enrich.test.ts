@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { etymologyProse, pickTerms, thesaurusOf } from "./enrich"
+import { etymologyProse, isSensitive, pickTerms, thesaurusOf } from "./enrich"
 
 describe("enrich", () => {
   it("pickTerms puts known words first, drops the headword, long phrases and duplicates", () => {
@@ -32,5 +32,26 @@ describe("enrich", () => {
       new Set()
     )
     assert.deepEqual(t, { synonyms: ["bien"], antonyms: ["malo"] })
+  })
+})
+
+describe("isSensitive", () => {
+  const entry = (tags: string[], gloss: string) => ({ word: "x", pos: "noun", senses: [{ glosses: [gloss], tags }] })
+
+  it("flags a word whose main meaning Wiktionary labels vulgar or offensive", () => {
+    assert.equal(isSensitive([entry(["vulgar"], "whore")], ["whore"]), true)
+  })
+
+  it("keeps everyday words that only have a vulgar sense further down", () => {
+    const leche = {
+      word: "leche",
+      pos: "noun",
+      senses: [{ glosses: ["milk"] }, { glosses: ["cum"], tags: ["vulgar"] }],
+    }
+    assert.equal(isSensitive([leche], ["milk", "cum, semen"]), false)
+  })
+
+  it("flags crude main meanings Wiktionary doesn't label", () => {
+    assert.equal(isSensitive([entry([], "vagina")], ["vagina"]), true)
   })
 })
