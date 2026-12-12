@@ -35,6 +35,9 @@ export const theme = createTheme({
       styleOverrides: {
         ":root": cssVars(LIGHT),
         ":root.dark": cssVars(DARK),
+        // Always keep the scrollbar's track, so short pages (no scrollbar) and long ones line up instead of the whole
+        // app shifting sideways when you move between them. (scrollbar-gutter: stable isn't honoured everywhere.)
+        html: { overflowY: "scroll" },
         body: { WebkitFontSmoothing: "antialiased" },
         p: { textWrap: "pretty" },
         "::selection": { background: C.accent, color: C.onAccent },
