@@ -58,6 +58,17 @@ describe("translate", () => {
   })
 })
 
+describe("translate into English", () => {
+  it("swaps the languages and skips word meanings", async () => {
+    process.env.DEEPL_AUTH_KEY = "k:fx"
+    const calls = fakeDeepL(() => ["My house"])
+    assert.deepEqual(await translate("Mi casa", "es", "lang"), { text: "My house", words: {} })
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0]!.body.source_lang, "ES")
+    assert.equal(calls[0]!.body.target_lang, "EN-US")
+  })
+})
+
 describe("translateWord", () => {
   it("translates one English word into the language, without trailing punctuation", async () => {
     process.env.DEEPL_AUTH_KEY = "k:fx"
