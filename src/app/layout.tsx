@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next"
-import { Fraunces, Jost } from "next/font/google"
+import { Fraunces, Inter } from "next/font/google"
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript"
 import { ThemeRegistry } from "@/components/theme-registry"
-import { LIGHT } from "@/theme"
+import { DARK, LIGHT } from "@/theme"
 import "./globals.css"
 
 const display = Fraunces({
@@ -10,20 +10,25 @@ const display = Fraunces({
   axes: ["SOFT", "WONK", "opsz"],
   variable: "--font-display",
 })
-const body = Jost({ subsets: ["latin", "latin-ext"], variable: "--font-body" })
+const body = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-body" })
 
 export const metadata: Metadata = {
   title: "Wordly",
+  // Light until the page knows its mode; TabIcon then matches it.
+  icons: { icon: { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon-light.svg`, type: "image/svg+xml" } },
   description:
-    "Learn the most common words of a language in context: meanings, native pronunciation, conjugations, gendered forms and real sentences.",
+    "A word bank for Spanish, French, German, Italian and Russian: meanings, synonyms, translations, pronunciation and real sentences, plus five new words every day.",
 }
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  // Light by default; switching to dark with the toggle changes the page, not the browser bar.
-  themeColor: LIGHT.merino,
+  // Follows the device; switching with the toggle changes the page, not the browser bar.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: LIGHT.bg },
+    { media: "(prefers-color-scheme: dark)", color: DARK.bg },
+  ],
   colorScheme: "light dark",
 }
 
@@ -32,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The init script sets the light / dark class before React hydrates.
     <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body>
-        <InitColorSchemeScript attribute="class" defaultMode="light" />
+        <InitColorSchemeScript attribute="class" defaultMode="system" />
         <ThemeRegistry>{children}</ThemeRegistry>
       </body>
     </html>

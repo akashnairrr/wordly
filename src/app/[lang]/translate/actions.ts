@@ -75,3 +75,25 @@ export async function translate(text: string, lang: string): Promise<TranslateRe
   }
   return { text: translation, words }
 }
+
+// A word or short phrase, like a dictionary lookup.
+const MAX_WORD_CHARS = 60
+
+/** One English word or phrase → `lang` (house → casa), for dictionary searches the word bank can't answer. */
+export async function translateWord(text: string, lang: string): Promise<{ text: string } | { error: string }> {
+  const key = process.env.DEEPL_AUTH_KEY
+  if (!key) return { error: "The translator isn't set up yet." }
+  text = text.trim()
+  if (!text || text.length > MAX_WORD_CHARS) return { error: "Type a word to look up." }
+  if (!LANGUAGE_LIST.some((l) => l.code === lang)) return { error: "That language isn't available." }
+  try {
+    const [out = ""] = await deepl(key, {
+      text: [text],
+      source_lang: "EN",
+      target_lang: lang === "pt" ? "PT-PT" : lang.toUpperCase(),
+    })
+    return { text: out.replace(/[.!?¡¿]+$/u, "").trim() }
+  } catch {
+    return { error: "Couldn't translate right now." }
+  }
+}

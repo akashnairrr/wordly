@@ -33,7 +33,7 @@ export function SpeakButton({ text, audio, size = "md" }: SpeakButtonProps) {
     px: 1,
     borderRadius: 999,
     border: `1px solid ${C.lineStrong}`,
-    color: C.venice,
+    color: C.ink,
   } as const
   return (
     <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, flexShrink: 0 }}>

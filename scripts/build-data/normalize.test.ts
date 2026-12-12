@@ -89,6 +89,8 @@ describe("normalize", () => {
     assert.equal(wordId("está"), "esta_")
     assert.equal(wordId("esta"), "esta")
     assert.equal(wordId("año"), "an_o")
+    assert.equal(wordId("con"), "con-", "Windows reserves con.json")
+    assert.equal(wordId("cono"), "cono")
   })
 
   it("bestEntry: most real meanings wins; letter names don't count; verbs win ties", () => {

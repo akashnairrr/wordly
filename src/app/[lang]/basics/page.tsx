@@ -46,7 +46,7 @@ export default async function BasicsPage({ params }: PageProps<"/[lang]/basics">
                   <Box
                     component="span"
                     lang={lang}
-                    sx={{ fontSize: 26, fontWeight: 700, color: C.venice, whiteSpace: "nowrap" }}
+                    sx={{ fontSize: 26, fontWeight: 700, color: C.ink, whiteSpace: "nowrap" }}
                   >
                     {l.letter}
                   </Box>
@@ -57,7 +57,7 @@ export default async function BasicsPage({ params }: PageProps<"/[lang]/basics">
                   {l.sound}
                 </Box>
                 <Box component="p" sx={{ m: 0, fontSize: 15 }}>
-                  <Box component="b" lang={lang} sx={{ color: C.venice }}>
+                  <Box component="b" lang={lang} sx={{ color: C.ink }}>
                     {l.example}
                   </Box>{" "}
                   <Box component="span" sx={{ color: C.muted }}>
@@ -87,7 +87,7 @@ export default async function BasicsPage({ params }: PageProps<"/[lang]/basics">
                       <Box component="li" key={ex.text} sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
                         <SpeakButton text={ex.text} size="sm" />
                         <Box component="span">
-                          <Box component="b" lang={lang} sx={{ color: C.venice, fontSize: 17 }}>
+                          <Box component="b" lang={lang} sx={{ color: C.ink, fontSize: 17 }}>
                             {ex.text}
                           </Box>{" "}
                           <Box component="span" sx={{ color: C.muted, fontSize: 15 }}>

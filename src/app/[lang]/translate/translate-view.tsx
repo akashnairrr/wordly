@@ -124,7 +124,7 @@ export function TranslateView({ lang }: TranslateViewProps) {
                 width: 48,
                 height: 48,
                 border: `1px solid ${C.lineStrong}`,
-                color: listening ? C.onPrimary : C.venice,
+                color: listening ? C.onPrimary : C.ink,
                 bgcolor: listening ? C.primary : undefined,
                 "&:hover": { bgcolor: listening ? C.primary : C.tintSoft },
               }}

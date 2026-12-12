@@ -13,7 +13,7 @@ import { dirname, join } from "node:path"
 import { parseArgs } from "node:util"
 import { getLanguage } from "../src/lib/languages"
 import type { Example, Pos } from "../src/lib/types"
-import { UNITS } from "../src/lib/units"
+import { UNITS } from "./build-data/curriculum/units"
 import { tokenize } from "../src/lib/words"
 import { loadVetted, vettedPath, type Vetted, type VettedWord } from "./build-data/vetted"
 

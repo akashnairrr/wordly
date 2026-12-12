@@ -304,13 +304,17 @@ Object.assign(CYRILLIC, {
  * дом → dom.
  */
 export function wordId(lemma: string): string {
-  return [...lemma.toLowerCase()]
-    .map((c) => CYRILLIC[c] ?? c)
-    .join("")
-    .replaceAll("ß", "ss")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "_")
-    .replace(/[^a-z0-9_]+/g, "-")
+  return (
+    [...lemma.toLowerCase()]
+      .map((c) => CYRILLIC[c] ?? c)
+      .join("")
+      .replaceAll("ß", "ss")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "_")
+      .replace(/[^a-z0-9_]+/g, "-")
+      // Windows can't create con.json or nul.json, which broke checkouts there: con → con-.
+      .replace(/^(con|prn|aux|nul|com\d|lpt\d)$/, "$1-")
+  )
 }
 
 // Which accent a mark is, for telling apart words wordId() would merge (Portuguese avó / avô, lá / lã).

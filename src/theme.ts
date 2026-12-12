@@ -1,22 +1,24 @@
 // Design tokens, safe to import from server components. The MUI theme built from them is in mui-theme.ts.
 
-// Palette: Merino #F5EEDD · Rock Blue #84B3CE · Venice Blue #16587B.
-// Light: Merino background, Venice Blue text, Rock Blue highlights. Dark flips it: a deep Venice background, Merino
-// text, the same Rock Blue. Token names follow the light roles (merino = background, venice = text).
+// Palette: warm paper, near-black ink, one indigo accent (after the calm, bookish dictionary apps on Mobbin).
+// Light: paper background, white cards, ink text. Dark flips it: a warm charcoal background, paper text, a lighter
+// indigo. Token names are roles: bg, surface (cards), ink (text), accent (links, highlights, active states).
 export const LIGHT = {
-  merino: "#f5eedd",
-  rock: "#84b3ce",
-  venice: "#16587b",
-  surface: "#fbf8f1",
-  muted: "#3d6f8c", // 4.7:1 on Merino
-  line: "#e4dac5",
-  lineStrong: "#b5cfdf",
-  // Full Rock Blue is only 3.4:1 under Venice text, so it marks lines, fills and borders; the paler mixes carry text.
-  tintSoft: "#d6e6f0",
-  // Filled buttons and the taught-word highlight; text on Rock Blue.
-  primary: "#16587b",
-  onPrimary: "#f5eedd",
-  onRock: "#16587b",
+  bg: "#f4f1ea",
+  // The wordly wordmark (and tab icon): near-black, cream in dark mode.
+  logo: "#1f1d1b",
+  accent: "#3d4ed8",
+  ink: "#1f1d1a",
+  surface: "#ffffff",
+  muted: "#625c53", // 5.9:1 on bg
+  line: "#e5dfd3",
+  lineStrong: "#cfc6b5",
+  // Accent-tinted fills: selected states, highlighted words, the daily card.
+  tintSoft: "#e7e9fb",
+  // Filled buttons: ink pills.
+  primary: "#1f1d1a",
+  onPrimary: "#f4f1ea",
+  onAccent: "#ffffff",
   warning: "#6f5208",
   warningSoft: "#f1e3b5",
   danger: "#a8432c",
@@ -28,29 +30,25 @@ export const LIGHT = {
   greenSoft: "#dce9d3",
   purple: "#5b3e8f",
   purpleSoft: "#e5ddf2",
-  // Word strength meter, 1–4 bars: red, orange, yellow, green. Fills only, never text.
-  strength1: "#c0392b",
-  strength2: "#e07b1f",
-  strength3: "#d9a90b",
-  strength4: "#3f8f3a",
-  backdrop: "rgb(22 88 123 / 0.35)",
-  flagRing: "rgb(22 88 123 / 0.15)",
+  shadow: "0 1px 2px rgb(31 29 26 / 0.04), 0 8px 24px rgb(31 29 26 / 0.06)",
+  backdrop: "rgb(31 29 26 / 0.35)",
+  flagRing: "rgb(31 29 26 / 0.12)",
 }
 
-// Text 12:1 on the background, muted 6.9:1, every text / soft pair 6:1 or better.
+// Text 14:1 on the background, muted 7:1, every text / soft pair 6:1 or better.
 export const DARK: typeof LIGHT = {
-  merino: "#0f2532",
-  rock: "#84b3ce",
-  venice: "#ece3cf",
-  surface: "#163242",
-  muted: "#8fb0c4",
-  line: "#26404f",
-  lineStrong: "#4a7189",
-  tintSoft: "#1f4559",
-  // A cream button would glare on navy: Rock Blue with dark text (7:1).
-  primary: "#84b3ce",
-  onPrimary: "#0f2532",
-  onRock: "#0f2532",
+  bg: "#151412",
+  logo: "#f1ece2",
+  accent: "#a3adff",
+  ink: "#f1ece2",
+  surface: "#1f1d1a",
+  muted: "#a9a296",
+  line: "#2f2c27",
+  lineStrong: "#4a453d",
+  tintSoft: "#252946",
+  primary: "#f1ece2",
+  onPrimary: "#151412",
+  onAccent: "#151412",
   warning: "#e8c66a",
   warningSoft: "#3b3214",
   danger: "#f2957c",
@@ -61,10 +59,7 @@ export const DARK: typeof LIGHT = {
   greenSoft: "#25391d",
   purple: "#cdb9ef",
   purpleSoft: "#33284a",
-  strength1: "#f2957c",
-  strength2: "#f3b06a",
-  strength3: "#ecd36a",
-  strength4: "#9fd38a",
+  shadow: "0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25)",
   backdrop: "rgb(0 0 0 / 0.55)",
   flagRing: "rgb(255 255 255 / 0.15)",
 }
@@ -78,27 +73,57 @@ export const cssVars = (p: typeof LIGHT) =>
 /** Colours for sx and styles: CSS variables, so they follow the light / dark scheme without re-rendering. */
 export const C = Object.fromEntries(Object.keys(LIGHT).map((k) => [k, `var(--c-${k})`])) as Record<Token, string>
 
-export const RADIUS = 18
+export const RADIUS = 20
 export const RADIUS_SM = 12
 export const Z = { header: 10, sticky: 20 } as const
 
 export const displayFontSx = {
   fontFamily: "var(--font-display), Georgia, serif",
-  fontVariationSettings: '"SOFT" 100, "WONK" 1',
-  fontWeight: 800,
+  fontVariationSettings: '"SOFT" 50, "WONK" 0',
+  fontWeight: 600,
 } as const
 
 export const numSx = { fontVariantNumeric: "tabular-nums" } as const
 
-/** Content column: 820px wide with safe-area gutters. */
+/** Content column: 880px wide with safe-area gutters. */
 export const columnSx = {
-  maxWidth: 820,
+  maxWidth: 880,
   mx: "auto",
   pl: "max(16px, env(safe-area-inset-left))",
   pr: "max(16px, env(safe-area-inset-right))",
 } as const
 
-/** Side nav beside the page column on desktop (md and up); a drawer below that. */
-export const NAV_WIDTH = 200
-/** Side nav + page column, centred; the header bar spans the same width. */
-export const shellSx = { maxWidth: NAV_WIDTH + columnSx.maxWidth, mx: "auto" } as const
+/** Wider frame for the header and the home page, so big screens aren't mostly empty sides. */
+export const wideColumnSx = {
+  ...columnSx,
+  maxWidth: 1200,
+  pl: { xs: "max(16px, env(safe-area-inset-left))", md: "max(32px, env(safe-area-inset-left))" },
+  pr: { xs: "max(16px, env(safe-area-inset-right))", md: "max(32px, env(safe-area-inset-right))" },
+} as const
+
+/** The wordly wordmark as it was first drawn: soft, wonky Fraunces, extra bold. */
+export const logoSx = {
+  fontFamily: "var(--font-display), Georgia, serif",
+  fontVariationSettings: '"SOFT" 100, "WONK" 1',
+  fontWeight: 800,
+  color: "var(--c-logo)",
+  textDecoration: "none",
+  lineHeight: 1,
+} as const
+
+/** White card on the paper background. */
+export const cardSx = {
+  bgcolor: "var(--c-surface)",
+  borderRadius: `${RADIUS}px`,
+  boxShadow: "var(--c-shadow)",
+  border: "1px solid var(--c-line)",
+} as const
+
+/** Small uppercase section label ("SYNONYMS", "MEANING"). */
+export const labelSx = {
+  fontSize: 12,
+  fontWeight: 600,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  color: "var(--c-muted)",
+} as const

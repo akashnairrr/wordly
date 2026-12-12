@@ -5,9 +5,9 @@ import Skeleton from "@mui/material/Skeleton"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { EmptyState } from "@/components/empty-state"
-import { WordsBackLink } from "@/components/links"
+import { ButtonLink, WordsBackLink } from "@/components/links"
+import { PageTransition } from "@/components/page-transition"
 import { WordCard } from "@/components/word-card"
-import { WordStatusBar } from "@/components/word-status-bar"
 import { fetchWord } from "@/lib/data"
 import type { Word } from "@/lib/types"
 
@@ -40,16 +40,17 @@ export function WordView({ lang }: WordViewProps) {
 
   return (
     <>
-      <Box component="p" sx={{ mt: 2.5, mb: 1.5 }}>
+      <Box component="p" sx={{ mt: 3, mb: 2 }}>
         <WordsBackLink lang={lang} />
       </Box>
       {loaded?.id === id && loaded.error ? (
-        <EmptyState text="That word isn't in the list." />
+        <EmptyState text="That word isn't in the word bank.">
+          <ButtonLink href={`/${lang}/lookup/?q=${encodeURIComponent(id)}`}>Look it up online</ButtonLink>
+        </EmptyState>
       ) : word ? (
-        <>
-          <WordStatusBar lang={lang} id={id} />
+        <PageTransition>
           <WordCard word={word} lang={lang} />
-        </>
+        </PageTransition>
       ) : (
         <Skeleton sx={{ minHeight: 480 }} />
       )}

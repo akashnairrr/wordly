@@ -26,7 +26,7 @@ export function DarkModeToggle({ sx }: DarkModeToggleProps) {
       onClick={() => setMode(dark ? "light" : "dark")}
       aria-label="Dark mode"
       aria-pressed={hydrated ? dark : undefined}
-      sx={[{ flexShrink: 0, width: 36, height: 36, color: C.venice }, ...(Array.isArray(sx) ? sx : [sx ?? {}])]}
+      sx={[{ flexShrink: 0, width: 36, height: 36, color: C.ink }, ...(Array.isArray(sx) ? sx : [sx ?? {}])]}
     >
       {/* Moon in light mode, sun in dark. */}
       <SvgIcon sx={{ fontSize: 22, ".dark &": { display: "none" } }}>

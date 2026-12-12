@@ -1,21 +1,23 @@
 # Wordly
 
-Learn the most common words of a language **in context**: meaning, native-speaker pronunciation, conjugations, gendered/plural forms and real example sentences. Each lesson teaches 5–15 new words plus a few studied words that need another look, then quizzes you with multiple choice, listening, conjugation, article and fill-in-the-blank questions.
+A word bank for Spanish, French, German, Russian and Italian: look up a word and see what it means, how it sounds, its synonyms and opposites, its forms and conjugations, real example sentences and where it comes from.
 
-- **Levels**: the 5,000 most spoken words in five levels by frequency (Beginner 1–500, Elementary 501–1,000, Pre-intermediate 1,001–2,000, Intermediate 2,001–3,500, Upper-intermediate 3,501–5,000). Home shows your current level; Words and Progress show progress per level.
-- **Words**: the full frequency list, showing which words you've studied, which need practice and which you skipped, filterable by level.
-- **Review**: revisit studied words (weakest and least recently seen first), or only the weak ones.
-- **Skip**: leave a word out while learning (it won't come back as new; add it back from its page). Quiz questions can't be skipped.
+- **Dictionary**: the 5,000 most-spoken words of each language. One search box works both ways: type _casa_ or _house_ and you get _casa_. Filter by part of speech, sort by frequency or A to Z.
+- **Online lookup**: a word that isn't in the word bank is looked up live on Wiktionary, and an English word is translated with DeepL (house → casa).
+- **Word pages**: meanings, synonyms, opposites, words with a similar meaning, forms, full conjugations, example sentences with every word glossed, related words and phrases, and the word's origin.
+- **Today**: five random words a day in the language picked last. _Got it_ marks a word studied and it never comes back; _Skip_ puts it back in the pool, so it may turn up another day. Each device gets its own words.
+- **Translate**: English to the language, with every word of the translation explained.
+- **Basics**: the alphabet, sounds and rules of each language that English doesn't have.
 - **Audio**: native recordings for most words and sentences (Lingua Libre, Wiktionary, Tatoeba); the browser's most natural voice fills the gaps.
 
-Spanish, French, German, Russian and Italian so far (Portuguese is built but hidden for now); built to add more languages. Next.js app on Vercel; the only server code is the translator, which calls DeepL. Progress lives in the browser's localStorage (export/import backup on the Progress page).
+Next.js app on Vercel; the only server code is the translator, which calls DeepL. Daily words and settings live in the browser's localStorage (no accounts).
 
 ## Run
 
 ```bash
 pnpm install
 pnpm dev          # http://localhost:3000
-pnpm test         # pipeline + quiz/session/progress logic
+pnpm test         # pipeline, search, daily words and lookup logic
 pnpm build        # production build
 pnpm format       # Prettier
 pnpm check        # lint + format check + typecheck + tests (what CI runs)
@@ -34,13 +36,15 @@ scripts/build-data/   offline data pipeline (pnpm data)
   wiktionary.ts       streams the kaikki.org Wiktionary dump
   normalize.ts        Wiktionary entry → Word (glosses, IPA, gender, forms, conjugation)
   sentences.ts        Tatoeba example sentence matching
+  enrich.ts           adds synonyms, opposites, related words and origins to built data (pnpm enrich)
 public/data/<lang>/   generated: index.json + words/<id>.json (committed)
-src/lib/              types, language registry, quiz/session/progress logic, speech, data loading
-src/hooks/            use-index, use-progress (React hooks over src/lib)
-src/components/       word-card, conjugation-table, forms-table, example-list, quiz, session-size-picker, … (MUI)
-src/theme.ts          design tokens: Merino / Rock Blue / Venice Blue palette, shared *Sx style objects
-src/mui-theme.ts      MUI theme built from them: Fraunces + Jost, flat components
-src/app/[lang]/       Today (home), session, words library + word pages, progress/settings (each route's *-view.tsx)
+src/lib/              types, language registry, search, daily words, online lookup, settings, speech, data loading
+src/hooks/            use-index, use-settings, use-daily (React hooks over src/lib)
+src/components/       header, word-card, conjugation-table, forms-table, example-list, speak-button, … (MUI)
+src/theme.ts          design tokens: paper / ink / indigo palette, shared *Sx style objects
+src/mui-theme.ts      MUI theme built from them: Fraunces + Inter
+src/app/              home (search + today's words), daily/ (Today)
+src/app/[lang]/       dictionary, word, lookup (online), translate, basics, settings (each route's *-view.tsx)
 ```
 
 ## Word data
@@ -51,6 +55,8 @@ src/app/[lang]/       Today (home), session, words library + word pages, progres
 2. **Dictionary**: [kaikki.org](https://kaikki.org/) Wiktionary extract: meanings, IPA, gender, forms, full conjugation tables. Each frequent spelling is mapped to its lemma (_tengo_ → _tener_). When several entries share a spelling, the one with the most real meanings wins (_de_ = preposition, not the letter).
 3. **Sentences**: [Tatoeba](https://tatoeba.org/) pairs via [manythings.org](https://www.manythings.org/anki/), chosen to sound like everyday conversation: three to six words, built from the most common spoken words, translated close to word for word (checked against the word meanings), no spelled-out subject pronouns speakers would drop (_Tengo hambre_, not _Yo tengo hambre_), few film-drama exclamations, no names or numbers, a mix of questions and statements, native recording preferred. Spread across the word's most-spoken forms; matches through a spelling another word owns (_comer_ ← _como_) come last. Every other word in each sentence gets a short meaning (and its dictionary form if inflected), and common phrases (_por favor_, _de acuerdo_) are glossed as one unit, from a third Wiktionary pass; `SHORT_GLOSSES` in `overrides.ts` covers the commonest little words.
 4. **Recordings**: [Lingua Libre](https://lingualibre.org/) native-speaker words (listed once from Wikimedia Commons and cached in `data-raw/<lang>/lingualibre.json`), Wiktionary audio, and Tatoeba's sentence recordings. Audio is linked, not copied, so `public/data` stays small.
+
+Then `pnpm enrich --lang es` streams the same Wiktionary dump again and adds a thesaurus to every word file (synonyms, opposites, related and derived words, the word's origin) without touching anything else. It takes a few seconds per language.
 
 Spot-check the words after a run; fix misresolved ones in `scripts/build-data/overrides.ts` (`son: { lemma: "ser" }`), give a word the right meaning (`derrota: { pos: "noun", glosses: ["defeat"] }`), or leave out names and English (`am: { skip: true }`). Gerunds always count as their verb (_nadando_ → _nadar_). Further down the list Wiktionary more often files a verb form under an unrelated noun (_pagué_ "cinchweed"), so those ranks need the closest look.
 
