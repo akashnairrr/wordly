@@ -35,7 +35,7 @@ async function deepl(key: string, body: Record<string, unknown>): Promise<string
 // ponytail: no rate limit, the length cap only; add a per-IP limit (Vercel KV / Upstash) if quota abuse shows up.
 // ponytail: per-word DeepL meanings, no dictionary form (suis, not être); a build-time form → gloss map from the data
 // pipeline would match the Words page exactly.
-export async function translate(text: string, lang: string): Promise<TranslateResult> {
+export async function translate(text: string, lang: string, from: "en" | "lang" = "en"): Promise<TranslateResult> {
   const key = process.env.DEEPL_AUTH_KEY
   if (!key) return { error: "The translator isn't set up yet." }
   text = text.trim()
@@ -47,13 +47,17 @@ export async function translate(text: string, lang: string): Promise<TranslateRe
   try {
     ;[translation = ""] = await deepl(key, {
       text: [text],
-      source_lang: "EN",
-      target_lang: lang === "pt" ? "PT-PT" : lang.toUpperCase(),
+      ...(from === "en"
+        ? { source_lang: "EN", target_lang: lang === "pt" ? "PT-PT" : lang.toUpperCase() }
+        : { source_lang: lang.toUpperCase(), target_lang: "EN-US" }),
     })
   } catch (e) {
     if (e instanceof DeepLError && e.status === 456) return { error: "The monthly translation limit is used up." }
     return { error: "Couldn't translate right now. Try again in a moment." }
   }
+
+  // Into English: the reader knows every word already.
+  if (from === "lang") return { text: translation, words: {} }
 
   const tokens = [...new Set(tokenize(translation))]
   const words: Record<string, string> = {}
