@@ -14,6 +14,8 @@ const body = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--f
 
 export const metadata: Metadata = {
   title: "Wordly",
+  // Light by default, like the page; TabIcon swaps it when the app is switched to dark.
+  icons: { icon: { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon-light.svg`, type: "image/svg+xml" } },
   description:
     "A word bank for Spanish, French, German, Italian and Russian: meanings, synonyms, translations, pronunciation and real sentences, plus five new words every day.",
 }
