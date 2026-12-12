@@ -5,7 +5,7 @@ A word bank for Spanish, French, German, Russian and Italian: look up a word and
 - **Dictionary**: the 5,000 most-spoken words of each language. One search box works both ways: type _casa_ or _house_ and you get _casa_. Filter by part of speech, sort by frequency or A to Z.
 - **Online lookup**: a word that isn't in the word bank is looked up live on Wiktionary, and an English word is translated with DeepL (house → casa).
 - **Word pages**: meanings, synonyms, opposites, words with a similar meaning, forms, full conjugations, example sentences with every word glossed, related words and phrases, and the word's origin.
-- **Today**: five random words a day, from every language. _Got it_ marks a word studied and it never comes back; _Skip_ puts it back in the pool, so it may turn up another day. Each device gets its own words.
+- **Today**: five random words a day in the language picked last. _Got it_ marks a word studied and it never comes back; _Skip_ puts it back in the pool, so it may turn up another day. Each device gets its own words.
 - **Translate**: English to the language, with every word of the translation explained.
 - **Basics**: the alphabet, sounds and rules of each language that English doesn't have.
 - **Audio**: native recordings for most words and sentences (Lingua Libre, Wiktionary, Tatoeba); the browser's most natural voice fills the gaps.

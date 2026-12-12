@@ -13,14 +13,22 @@ import { Flag } from "@/components/flag"
 import { SpeakButton } from "@/components/speak-button"
 import { SpeechProvider } from "@/components/speech-provider"
 import { GENDER_LABEL, TermChips } from "@/components/word-card"
-import { DAILY_COUNT, type DailyMark, type DailyPick, pickKey } from "@/lib/daily"
+import { DAILY_COUNT, type DailyMark } from "@/lib/daily"
 import { fetchWord } from "@/lib/data"
 import { articlePrefix, getLanguage, POS_LABELS } from "@/lib/languages"
 import type { Word } from "@/lib/types"
 import { wordHref } from "@/lib/words"
 import { useDaily } from "@/hooks/use-daily"
 import { useIndex } from "@/hooks/use-index"
+import { useChosenLanguage } from "@/hooks/use-language"
+import { LanguageSelect } from "@/components/language-select"
 import { C, displayFontSx, labelSx, numSx } from "@/theme"
+
+interface DailyPick {
+  lang: string
+  id: string
+}
+const pickKey = (p: DailyPick) => `${p.lang}:${p.id}`
 
 /** Today's words, loaded together once the picks are known. */
 function useWords(picks: DailyPick[]): Record<string, Word> {
@@ -163,21 +171,33 @@ function DailyCard({ pick, word, mark, onMark }: DailyCardProps) {
   )
 }
 
-/** /daily/: five random words a day from every language, Got it / Skip each. */
+/** /daily/: five random words a day in the language picked last, Got it / Skip each. */
 export function DailyView() {
-  const { state, ready, picks, mark } = useDaily()
+  const [lang, choose] = useChosenLanguage()
+  const { state, ready, ids, marks: byId, mark } = useDaily(lang)
+  const picks = lang ? ids.map((id) => ({ lang, id })) : []
   const words = useWords(picks)
   const [focus, setFocus] = useState<number | null>(null)
 
+  if (state && !lang)
+    return (
+      <Box sx={{ mt: { xs: 6, sm: 10 }, textAlign: "center" }}>
+        <Typography variant="h1">Five new words a day</Typography>
+        <Box component="p" sx={{ color: C.muted, maxWidth: "40ch", mx: "auto", mb: 3 }}>
+          Pick a language and you&apos;ll get five words in it every day. Words you know never come back.
+        </Box>
+        <LanguageSelect value="" onChange={choose} sx={{ minWidth: 260 }} />
+      </Box>
+    )
   if (!state || !ready) return <Skeleton sx={{ mt: 4, minHeight: 520 }} />
   if (!picks.length)
     return (
       <Box component="p" sx={{ mt: 6, color: C.muted, textAlign: "center" }}>
-        You&apos;ve studied every word in the word bank. Impressive.
+        You&apos;ve studied every word in this language. Impressive.
       </Box>
     )
 
-  const marks = state.marks
+  const marks = Object.fromEntries(Object.entries(byId).map(([id, m]) => [`${lang}:${id}`, m]))
   const done = picks.filter((p) => marks[pickKey(p)]).length
   // The first word without a mark, unless one was chosen in the strip.
   const firstOpen = picks.findIndex((p) => !marks[pickKey(p)])
@@ -185,7 +205,7 @@ export function DailyView() {
   const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
 
   const onMark = (p: DailyPick, m: DailyMark | null) => {
-    mark(p, m)
+    mark(p.id, m)
     // Move on to the next word without a mark; stay put on Undo.
     if (m) setFocus(null)
   }
@@ -195,7 +215,7 @@ export function DailyView() {
       <Box component="header" sx={{ mt: { xs: 3, sm: 5 }, mb: 3 }}>
         <Box sx={labelSx}>{today}</Box>
         <Typography variant="h1" sx={{ mt: 0.5 }}>
-          Today&apos;s {DAILY_COUNT} words
+          Today&apos;s {DAILY_COUNT} {getLanguage(lang!).name} words
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 1.5 }}>
           <Box sx={{ flex: "0 1 220px", height: 6, borderRadius: 999, bgcolor: C.line, overflow: "hidden" }}>
@@ -209,7 +229,8 @@ export function DailyView() {
             />
           </Box>
           <Box component="span" sx={{ ...numSx, fontSize: 14, color: C.muted }}>
-            {done} of {picks.length} done · {Object.keys(state.studied).length} studied in all
+            {done} of {picks.length} done · {Object.keys(state.studied).filter((k) => k.startsWith(`${lang}:`)).length}{" "}
+            studied so far
           </Box>
         </Box>
       </Box>
@@ -239,7 +260,6 @@ export function DailyView() {
                 opacity: m && !active ? 0.65 : 1,
               }}
             >
-              <Flag country={getLanguage(p.lang).country} height={14} />
               <span lang={p.lang}>{w?.lemma ?? "…"}</span>
               {m === "got" && (
                 <Box component="span" aria-label="studied" sx={{ color: C.green }}>

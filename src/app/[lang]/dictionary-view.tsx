@@ -102,9 +102,8 @@ export function DictionaryView({ lang }: DictionaryViewProps) {
     <>
       <Box component="header" sx={{ mt: { xs: 3, sm: 5 }, mb: 3 }}>
         <Typography variant="h1">{language.name} dictionary</Typography>
-        <Box component="p" sx={{ m: "8px 0 0", color: C.muted, maxWidth: "56ch" }}>
-          The 5,000 most-spoken {language.name} words with meanings, synonyms, forms and real sentences. Search in{" "}
-          {language.name} or English; anything else is looked up online.
+        <Box component="p" sx={{ m: "8px 0 0", color: C.muted }}>
+          Search in {language.name} or English.
         </Box>
       </Box>
 

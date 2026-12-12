@@ -1,0 +1,12 @@
+import Box from "@mui/material/Box"
+import { DailyView } from "./daily-view"
+
+export const metadata = { title: "Today's words · Wordly" }
+
+export default function Daily() {
+  return (
+    <Box sx={{ maxWidth: 720, mx: "auto" }}>
+      <DailyView />
+    </Box>
+  )
+}

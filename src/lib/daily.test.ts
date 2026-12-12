@@ -1,52 +1,54 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { emptyDaily, isStale, markDaily, pickDaily, pickKey } from "./daily"
-
-// Deterministic "random": cycles through the given values.
-const seq = (...xs: number[]) => {
-  let i = 0
-  return () => xs[i++ % xs.length]!
-}
+import { emptyDaily, isStale, markDaily, parseDaily, pickDaily } from "./daily"
 
 describe("daily words", () => {
-  const pools = { es: ["casa", "perro", "gato"], fr: ["chat", "chien"] }
+  const ids = ["casa", "perro", "gato", "mesa", "silla", "agua"]
   const day1 = new Date(2026, 11, 12, 9)
   const day2 = new Date(2026, 11, 13, 9)
 
-  it("picks 5 different words across languages, once per day", () => {
-    const s = pickDaily(emptyDaily(), pools, day1, Math.random)
-    assert.equal(s.picks.length, 5)
-    assert.equal(new Set(s.picks.map(pickKey)).size, 5)
-    assert.equal(isStale(s, new Date(2026, 11, 12, 23)), false)
-    assert.equal(isStale(s, day2), true)
+  it("picks 5 different words from the one language, once per day", () => {
+    const s = pickDaily(emptyDaily(), "es", ids, day1)
+    const set = s.sets.es!
+    assert.equal(set.ids.length, 5)
+    assert.equal(new Set(set.ids).size, 5)
+    assert.ok(set.ids.every((id) => ids.includes(id)))
+    assert.equal(isStale(s, "es", new Date(2026, 11, 12, 23)), false)
+    assert.equal(isStale(s, "es", day2), true)
+    assert.equal(isStale(s, "fr", day1), true, "each language has its own set")
   })
 
   it("never picks a studied word again, but skipped words can come back", () => {
-    let s = pickDaily(emptyDaily(), pools, day1, seq(0.1, 0.5, 0.9))
-    const [first, second] = s.picks
-    s = markDaily(s, first!, "got", day1)
-    s = markDaily(s, second!, "skipped", day1)
+    let s = pickDaily(emptyDaily(), "es", ids, day1)
+    const [got, skipped] = s.sets.es!.ids
+    s = markDaily(s, "es", got!, "got", day1)
+    s = markDaily(s, "es", skipped!, "skipped", day1)
     for (let i = 0; i < 20; i++) {
-      const next = pickDaily(s, pools, day2, Math.random)
-      assert.ok(!next.picks.some((p) => pickKey(p) === pickKey(first!)))
-      assert.equal(next.picks.length, 4, "only 4 unstudied words are left")
-      assert.ok(next.picks.some((p) => pickKey(p) === pickKey(second!)))
+      const next = pickDaily(s, "es", ids, day2).sets.es!
+      assert.ok(!next.ids.includes(got!))
+      assert.ok(next.ids.includes(skipped!), "5 of the 5 words left are picked")
       assert.deepEqual(next.marks, {})
     }
   })
 
-  it("clearing a Got it puts the word back in the pool", () => {
-    let s = pickDaily(emptyDaily(), pools, day1)
-    s = markDaily(s, s.picks[0]!, "got", day1)
-    s = markDaily(s, s.picks[0]!, null, day1)
-    assert.deepEqual(s.studied, {})
-    assert.deepEqual(s.marks, {})
+  it("studied words are per language", () => {
+    let s = pickDaily(emptyDaily(), "es", ["casa"], day1)
+    s = markDaily(s, "es", "casa", "got", day1)
+    assert.deepEqual(pickDaily(s, "it", ["casa"], day1).sets.it!.ids, ["casa"])
   })
 
-  it("stops when every word is studied", () => {
-    const studied = Object.fromEntries(
-      Object.entries(pools).flatMap(([lang, ids]) => ids.map((id) => [`${lang}:${id}`, "x"]))
-    )
-    assert.deepEqual(pickDaily({ ...emptyDaily(), studied }, pools, day1).picks, [])
+  it("clearing a Got it puts the word back in the pool", () => {
+    let s = pickDaily(emptyDaily(), "es", ids, day1)
+    const id = s.sets.es!.ids[0]!
+    s = markDaily(s, "es", id, "got", day1)
+    s = markDaily(s, "es", id, null, day1)
+    assert.deepEqual(s.studied, {})
+    assert.deepEqual(s.sets.es!.marks, {})
+  })
+
+  it("keeps studied words from the first saved version", () => {
+    const old = { version: 1, day: "2026-12-12", picks: [], marks: {}, studied: { "es:casa": "x" } }
+    assert.deepEqual(parseDaily(old), { version: 2, sets: {}, studied: { "es:casa": "x" } })
+    assert.deepEqual(parseDaily(null), emptyDaily())
   })
 })

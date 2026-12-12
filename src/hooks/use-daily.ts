@@ -4,7 +4,6 @@ import { useCallback, useEffect, useSyncExternalStore } from "react"
 import {
   DAILY_KEY,
   type DailyMark,
-  type DailyPick,
   type DailyState,
   isStale,
   loadDaily,
@@ -13,7 +12,6 @@ import {
   saveDaily,
 } from "@/lib/daily"
 import { fetchIndex } from "@/lib/data"
-import { LANGUAGE_LIST } from "@/lib/languages"
 
 // One snapshot shared by every component; localStorage is the source of truth.
 let snapshot: DailyState | null = null
@@ -43,31 +41,39 @@ function subscribe(listener: () => void) {
   }
 }
 
-// One pick at a time, even with two components mounted.
-let picking: Promise<void> | null = null
+// One pick per language at a time, even with two components mounted.
+const picking = new Set<string>()
 
 /**
- * Today's five words (picked on first use each day from every language's word list) and the Got it / Skip marks.
- * `state` is null during prerender; `picks` is empty until today's words are chosen.
+ * Today's five words in `lang` (picked from its word list on first use each day) and the Got it / Skip marks.
+ * `ready` is false while prerendering and until today's words are chosen.
  */
-export function useDaily() {
+export function useDaily(lang: string | null) {
   const state = useSyncExternalStore(subscribe, get, () => null)
-  const stale = !!state && isStale(state)
+  const stale = !!state && !!lang && isStale(state, lang)
 
   useEffect(() => {
-    if (!stale || picking) return
-    picking = Promise.all(LANGUAGE_LIST.map((l) => fetchIndex(l.code).then((i) => [l.code, i.map((w) => w.id)])))
-      .then((pools) => {
+    if (!stale || !lang || picking.has(lang)) return
+    picking.add(lang)
+    fetchIndex(lang)
+      .then((index) => {
         // Checked again: another tab may have picked meanwhile.
-        if (isStale(get())) set(pickDaily(get(), Object.fromEntries(pools)))
+        if (isStale(get(), lang))
+          set(
+            pickDaily(
+              get(),
+              lang,
+              index.map((w) => w.id)
+            )
+          )
       })
       .catch(() => {
         // Offline: try again next visit.
       })
-      .finally(() => (picking = null))
-  }, [stale])
+      .finally(() => picking.delete(lang))
+  }, [stale, lang])
 
-  const mark = useCallback((pick: DailyPick, m: DailyMark | null) => set(markDaily(get(), pick, m)), [])
-  const ready = !!state && !stale
-  return { state, ready, picks: ready ? state.picks : [], mark }
+  const mark = useCallback((id: string, m: DailyMark | null) => lang && set(markDaily(get(), lang, id, m)), [lang])
+  const today = state && lang && !stale ? state.sets[lang] : undefined
+  return { state, ready: !!today, ids: today?.ids ?? [], marks: today?.marks ?? {}, mark }
 }

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { EmptyState } from "@/components/empty-state"
 import { ButtonLink, WordsBackLink } from "@/components/links"
+import { PageTransition } from "@/components/page-transition"
 import { WordCard } from "@/components/word-card"
 import { fetchWord } from "@/lib/data"
 import type { Word } from "@/lib/types"
@@ -47,7 +48,9 @@ export function WordView({ lang }: WordViewProps) {
           <ButtonLink href={`/${lang}/lookup/?q=${encodeURIComponent(id)}`}>Look it up online</ButtonLink>
         </EmptyState>
       ) : word ? (
-        <WordCard word={word} lang={lang} />
+        <PageTransition>
+          <WordCard word={word} lang={lang} />
+        </PageTransition>
       ) : (
         <Skeleton sx={{ minHeight: 480 }} />
       )}

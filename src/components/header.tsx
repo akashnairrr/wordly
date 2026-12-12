@@ -8,13 +8,12 @@ import SvgIcon from "@mui/material/SvgIcon"
 import Toolbar from "@mui/material/Toolbar"
 import NextLink from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useState } from "react"
 import { LANGUAGE_LIST } from "@/lib/languages"
-import { readLastLanguage, saveLastLanguage } from "@/lib/last-language"
+import { useChosenLanguage } from "@/hooks/use-language"
 import { C, columnSx, displayFontSx, Z } from "@/theme"
 import { DarkModeToggle } from "./dark-mode-toggle"
 import { LanguageSelect } from "./language-select"
-import { noSubscribe } from "./links"
 import { VersionChip } from "./version-chip"
 
 interface HeaderProps {
@@ -22,29 +21,22 @@ interface HeaderProps {
   lang?: string
 }
 
-/** The language a page without one links to: the last one used, else the first offered. */
-function useNavLang(lang?: string): string {
-  const saved = useSyncExternalStore(noSubscribe, readLastLanguage, () => null)
-  return lang ?? saved ?? LANGUAGE_LIST[0]!.code
-}
-
 export function Header({ lang: pageLang }: HeaderProps) {
   const router = useRouter()
   const path = usePathname()
-  const [picked, setPicked] = useState<string | null>(null)
-  const navLang = useNavLang(pageLang)
-  const lang = pageLang ?? picked ?? navLang
+  const [chosen, choose] = useChosenLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
+  // Nothing picked yet: the picker rotates through the languages, and links go to the first one.
+  const lang = pageLang ?? chosen ?? LANGUAGE_LIST[0]!.code
 
-  // Every language page remembers its language for the pages that don't have one.
+  // Every language page remembers its language for the pages that don't have one, and for the next visit.
   useEffect(() => {
-    if (pageLang) saveLastLanguage(pageLang)
-  }, [pageLang])
+    if (pageLang) choose(pageLang)
+  }, [pageLang, choose])
 
   // Switching language keeps you on the same kind of page (translate, basics…); a word goes back to the dictionary.
   const switchTo = (to: string) => {
-    saveLastLanguage(to)
-    setPicked(to)
+    choose(to)
     if (!pageLang || to === pageLang) return
     const page = path.slice(`/${pageLang}/`.length)
     router.push(/^(word|lookup)/.test(page) ? `/${to}/` : `/${to}/${page}`)
@@ -83,7 +75,7 @@ export function Header({ lang: pageLang }: HeaderProps) {
           <NavLinks lang={lang} row />
         </Box>
         <Box sx={{ flex: 1, display: { md: "none" } }} />
-        <LanguageSelect size="small" value={lang} onChange={switchTo} />
+        <LanguageSelect size="small" value={pageLang ?? chosen ?? ""} onChange={switchTo} />
         <DarkModeToggle />
         <Drawer
           open={menuOpen}
@@ -110,13 +102,13 @@ interface NavLinksProps {
 function NavLinks({ lang, row = false, onNavigate }: NavLinksProps) {
   const path = usePathname().replace(/\/?$/, "/")
   const links = [
-    { href: "/daily/", label: "Today", active: path === "/daily/" },
     {
       href: `/${lang}/`,
       label: "Dictionary",
       active: path === `/${lang}/` || path.startsWith(`/${lang}/word`) || path.startsWith(`/${lang}/lookup`),
     },
     { href: `/${lang}/translate/`, label: "Translate", active: path.startsWith(`/${lang}/translate`) },
+    { href: "/daily/", label: "Today", active: path === "/daily/" },
     { href: `/${lang}/basics/`, label: "Basics", active: path.startsWith(`/${lang}/basics`) },
     { href: `/${lang}/settings/`, label: "Settings", active: path.startsWith(`/${lang}/settings`) },
   ]
@@ -142,6 +134,7 @@ function NavLinks({ lang, row = false, onNavigate }: NavLinksProps) {
                 fontWeight: 500,
                 color: C.muted,
                 textDecoration: "none",
+                transition: "background-color .2s ease, color .2s ease, box-shadow .2s ease",
                 "&:hover": { color: C.ink, bgcolor: C.line },
                 "&[aria-current=page]": { color: C.ink, fontWeight: 600, bgcolor: C.surface, boxShadow: C.shadow },
               }}
