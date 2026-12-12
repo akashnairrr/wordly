@@ -14,6 +14,7 @@ import { SpeakButton } from "@/components/speak-button"
 import { SpeechProvider } from "@/components/speech-provider"
 import { GENDER_LABEL, TermChips } from "@/components/word-card"
 import { DAILY_COUNT, type DailyMark } from "@/lib/daily"
+import { isCrude } from "@/lib/sensitive"
 import { fetchWord } from "@/lib/data"
 import { articlePrefix, getLanguage, POS_LABELS } from "@/lib/languages"
 import type { Word } from "@/lib/types"
@@ -119,7 +120,11 @@ function DailyCard({ pick, word, mark, onMark }: DailyCardProps) {
         <SpeakButton text={`${article}${word.lemma}`} audio={word.audio} size="sm" />
       </Box>
       <Box component="p" sx={{ fontSize: 20, mt: 3, mb: 0, maxWidth: "36ch", mx: "auto" }}>
-        {word.glosses.slice(0, 3).join("; ")}
+        {/* A crude slang meaning further down the list (leche: "milk; cum") stays on the full entry, not here. */}
+        {word.glosses
+          .filter((g, i) => i === 0 || !isCrude(g))
+          .slice(0, 3)
+          .join("; ")}
       </Box>
 
       {example && (

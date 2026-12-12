@@ -77,6 +77,8 @@ export interface Word {
   related?: string[]
   /** Word origin, one short paragraph. */
   etymology?: string
+  /** Vulgar, offensive or sexual (scripts/build-data/enrich.ts): never one of the daily words. */
+  sensitive?: true
 }
 
 /** One row of public/data/<lang>/index.json. */
@@ -88,6 +90,8 @@ export interface IndexEntry {
   order: number
   unit?: number
   gloss: string
+  /** See Word.sensitive. */
+  sensitive?: true
 }
 
 export interface Settings {

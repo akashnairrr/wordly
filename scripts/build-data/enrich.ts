@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parseArgs } from "node:util"
 import { LANGUAGES } from "../../src/lib/languages"
+import { isCrude, mainMeaning } from "../../src/lib/sensitive"
 import type { IndexEntry, Word } from "../../src/lib/types"
 import { mapPos } from "./normalize"
 import { streamEntries, type RawEntry } from "./wiktionary"
@@ -83,6 +84,19 @@ export function thesaurusOf(entries: ThesaurusEntry[], lemma: string, known: Set
   return Object.fromEntries(Object.entries(out).filter(([, v]) => (Array.isArray(v) ? v.length : v))) as Thesaurus
 }
 
+// Wiktionary labels that make a word unfit for a random "word of the day" when its main meaning carries them. Many
+// everyday words (madre, leche, perro) also have a vulgar slang sense further down; those stay in.
+const SENSITIVE_TAGS = new Set(["vulgar", "offensive", "slur", "ethnic", "derogatory", "pejorative"])
+/**
+ * Vulgar, offensive or sexual: kept in the dictionary (it's a reference), left out of the daily words. Judged by the
+ * main meaning only (Wiktionary's labels, and our first English meaning): leche is milk first, so it stays.
+ */
+export function isSensitive(entries: ThesaurusEntry[], glosses: string[]): boolean {
+  const main = entries.flatMap((e) => e.senses ?? []).find((s) => s.glosses?.length)
+  if ((main?.tags ?? []).some((t) => SENSITIVE_TAGS.has(t))) return true
+  return isCrude(mainMeaning(glosses[0] ?? ""))
+}
+
 async function main() {
   const { values } = parseArgs({ options: { lang: { type: "string", default: "es" } } })
   const lang = values.lang!
@@ -105,6 +119,7 @@ async function main() {
 
   let enriched = 0
   let missing = 0
+  const flagged: string[] = []
   for (const w of index) {
     const file = join(dir, "words", `${w.id}.json`)
     // Windows can't create con.json / nul.json; those words keep their current data there.
@@ -114,12 +129,31 @@ async function main() {
     }
     const all = entries.get(key(w.lemma)) ?? []
     const samePos = all.filter((e) => mapPos(e.pos) === w.pos)
-    const t = thesaurusOf(samePos.length ? samePos : all, w.lemma, known)
+    const own = samePos.length ? samePos : all
+    const t = thesaurusOf(own, w.lemma, known)
     const word = JSON.parse(readFileSync(file, "utf8")) as Word
-    const next = { ...word, synonyms: undefined, antonyms: undefined, related: undefined, etymology: undefined, ...t }
+    const sensitive = isSensitive(own, word.glosses)
+    const next = {
+      ...word,
+      synonyms: undefined,
+      antonyms: undefined,
+      related: undefined,
+      etymology: undefined,
+      sensitive: undefined,
+      ...t,
+      ...(sensitive && { sensitive: true }),
+    }
     writeFileSync(file, JSON.stringify(next))
     if (Object.keys(t).length) enriched++
+    // The index carries the flag too: the daily words are picked from it.
+    delete w.sensitive
+    if (sensitive) {
+      w.sensitive = true
+      flagged.push(w.lemma)
+    }
   }
+  writeFileSync(join(dir, "index.json"), JSON.stringify(index))
+  console.log(`${lang}: ${flagged.length} words kept out of the daily words: ${flagged.join(", ")}`)
   console.log(
     `${lang}: thesaurus data for ${enriched} of ${index.length} words${missing ? ` (${missing} skipped)` : ""}`
   )
