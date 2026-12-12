@@ -35,6 +35,21 @@ export const theme = createTheme({
       styleOverrides: {
         ":root": cssVars(LIGHT),
         ":root.dark": cssVars(DARK),
+        // Always keep the scrollbar's track, so short pages (no scrollbar) and long ones line up instead of the whole
+        // app shifting sideways when you move between them. (scrollbar-gutter: stable isn't honoured everywhere.)
+        html: {
+          overflowY: "scroll",
+          // Slim scrollbars in the app's colours (Chrome, Edge, Firefox); the ::-webkit rules below cover Safari.
+          scrollbarWidth: "thin",
+          scrollbarColor: `${C.lineStrong} transparent`,
+        },
+        "::-webkit-scrollbar": { width: 10, height: 10, background: "transparent" },
+        "::-webkit-scrollbar-thumb": {
+          background: C.lineStrong,
+          borderRadius: 999,
+          border: `2px solid ${C.bg}`,
+        },
+        "::-webkit-scrollbar-thumb:hover": { background: C.muted },
         body: { WebkitFontSmoothing: "antialiased" },
         p: { textWrap: "pretty" },
         "::selection": { background: C.accent, color: C.onAccent },
