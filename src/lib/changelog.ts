@@ -10,6 +10,17 @@ export interface Release {
 
 export const CHANGELOG: [Release, ...Release[]] = [
   {
+    version: "0.3.1",
+    date: "2026-12-12",
+    changes: [
+      "A new Translate page: one card with your text on top and the translation below (side by side on a computer), a button to swap the languages, and it translates as soon as you pause typing.",
+      "Copy a translation, or clear the box, with one tap.",
+      "Settings shows step-by-step help for adding a pronunciation voice on your device (Windows, Mac, iPhone, Android, Chromebook or Linux).",
+      "Pages fade in without jumping around, and scrollbars are slim and match the app.",
+      "In Brave, which blocks speech input, the microphone button is hidden instead of failing; other microphone problems now say what to do.",
+    ],
+  },
+  {
     version: "0.3",
     date: "2026-12-12",
     changes: [

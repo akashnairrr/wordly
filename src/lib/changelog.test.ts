@@ -15,7 +15,8 @@ describe("changelog", () => {
   it("matches the version in package.json", () => {
     const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string }
     assert.ok(
-      pkg.version.startsWith(`${CURRENT_VERSION}.`),
+      // "0.3" ↔ 0.3.0, "0.3.1" ↔ 0.3.1
+      pkg.version === CURRENT_VERSION || pkg.version === `${CURRENT_VERSION}.0`,
       `package.json ${pkg.version} vs changelog ${CURRENT_VERSION}`
     )
   })
