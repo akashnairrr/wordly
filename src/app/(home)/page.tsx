@@ -7,8 +7,20 @@ import { HomeSearch } from "./home-widgets"
 
 export default function Home() {
   return (
-    <>
-      <Box component="section" sx={{ pt: { xs: 7, sm: 12 }, pb: 6, textAlign: "center" }}>
+    // One screen tall: the search sits in the middle (a little above centre), the links at the very bottom.
+    <Box sx={{ minHeight: "calc(100dvh - 65px - env(safe-area-inset-top))", display: "flex", flexDirection: "column" }}>
+      <Box
+        component="section"
+        sx={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          pt: 4,
+          pb: { xs: 6, sm: 10 },
+          textAlign: "center",
+        }}
+      >
         <Typography variant="h1" sx={{ fontSize: "clamp(40px, 8vw, 68px)", maxWidth: "14ch", mx: "auto" }}>
           Look up any word.
         </Typography>
@@ -23,10 +35,14 @@ export default function Home() {
           <HomeSearch />
         </Box>
       </Box>
-      <Typography variant="body2" sx={{ mt: { xs: 4, sm: 10 }, textAlign: "center" }}>
+      <Typography
+        variant="body2"
+        component="footer"
+        sx={{ py: 3, pb: "calc(24px + env(safe-area-inset-bottom))", textAlign: "center" }}
+      >
         <TextLink href="/about/">Data sources & credits</TextLink> ·{" "}
         <TextLink href="/changelog/">What&apos;s new</TextLink> <VersionChip sx={{ ml: 0.5 }} />
       </Typography>
-    </>
+    </Box>
   )
 }

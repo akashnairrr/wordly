@@ -7,7 +7,7 @@ export default function HomeLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <Header />
-      <Box component="main" sx={{ ...columnSx, pb: "calc(56px + env(safe-area-inset-bottom))" }}>
+      <Box component="main" sx={columnSx}>
         {children}
       </Box>
     </>

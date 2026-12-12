@@ -5,7 +5,7 @@ export const metadata = { title: "Today's words · Wordly" }
 
 export default function Daily() {
   return (
-    <Box sx={{ maxWidth: 720, mx: "auto" }}>
+    <Box sx={{ maxWidth: 720, mx: "auto", pb: "calc(56px + env(safe-area-inset-bottom))" }}>
       <DailyView />
     </Box>
   )
