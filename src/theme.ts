@@ -5,8 +5,8 @@
 // indigo. Token names are roles: bg, surface (cards), ink (text), accent (links, highlights, active states).
 export const LIGHT = {
   bg: "#f4f1ea",
-  // The wordly wordmark: the original Venice Blue, beige in dark mode.
-  logo: "#16587b",
+  // The wordly wordmark (and tab icon): near-black, cream in dark mode.
+  logo: "#1f1d1b",
   accent: "#3d4ed8",
   ink: "#1f1d1a",
   surface: "#ffffff",
@@ -38,7 +38,7 @@ export const LIGHT = {
 // Text 14:1 on the background, muted 7:1, every text / soft pair 6:1 or better.
 export const DARK: typeof LIGHT = {
   bg: "#151412",
-  logo: "#ece3cf",
+  logo: "#f1ece2",
   accent: "#a3adff",
   ink: "#f1ece2",
   surface: "#1f1d1a",
