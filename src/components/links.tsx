@@ -23,7 +23,7 @@ export function TextLink(props: TextLinkProps) {
   return <Link component={NextLink} {...props} />
 }
 
-/** Remembers the word list's filters (its ?q=&filter=&pos=) for this tab, so links back to the list can restore them. */
+/** Remembers the dictionary's search and filters (its ?q=&pos=&sort=) for this tab, so links back to the list can restore them. */
 export const wordsSearchKey = (lang: string) => `wordly:words-search:${lang}`
 
 function savedSearch(lang: string): string {
@@ -41,7 +41,7 @@ interface WordsBackLinkProps {
   lang: string
 }
 
-/** "← All words", back to the list as it was last filtered. */
+/** "← Dictionary", back to the dictionary as it was last searched. */
 export function WordsBackLink({ lang }: WordsBackLinkProps) {
   // Read after hydration only; the static HTML links to the plain list.
   const search = useSyncExternalStore(
@@ -49,5 +49,5 @@ export function WordsBackLink({ lang }: WordsBackLinkProps) {
     () => savedSearch(lang),
     () => ""
   )
-  return <TextLink href={`/${lang}/words/${search}`}>← All words</TextLink>
+  return <TextLink href={`/${lang}/${search}`}>← Dictionary</TextLink>
 }

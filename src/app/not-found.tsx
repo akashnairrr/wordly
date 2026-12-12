@@ -21,12 +21,15 @@ export default function NotFound() {
           mb: 5,
         }}
       >
-        <TextLink href="/" underline="none" sx={{ ...displayFontSx, fontSize: 28, color: C.venice }}>
+        <TextLink href="/" underline="none" sx={{ ...displayFontSx, fontSize: 28, color: C.ink }}>
           wordly
         </TextLink>
         <DarkModeToggle />
       </Box>
-      <Box aria-hidden sx={{ ...displayFontSx, fontSize: "clamp(96px, 26vw, 180px)", lineHeight: 0.9, color: C.rock }}>
+      <Box
+        aria-hidden
+        sx={{ ...displayFontSx, fontSize: "clamp(96px, 26vw, 180px)", lineHeight: 0.9, color: C.accent }}
+      >
         404
       </Box>
       <Typography variant="h1" sx={{ fontSize: "clamp(36px, 8vw, 56px)", mt: 2 }}>

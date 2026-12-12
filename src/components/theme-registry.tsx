@@ -13,7 +13,7 @@ interface ThemeRegistryProps {
 export function ThemeRegistry({ children }: ThemeRegistryProps) {
   return (
     <AppRouterCacheProvider>
-      {/* Light unless the learner switched to dark; must match InitColorSchemeScript in the root layout. */}
+      {/* Light unless the user switched to dark; must match InitColorSchemeScript in the root layout. */}
       <ThemeProvider theme={theme} defaultMode="light">
         {/* Sets color-scheme, so form controls and scrollbars match the page. */}
         <CssBaseline enableColorScheme />

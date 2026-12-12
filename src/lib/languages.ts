@@ -15,8 +15,8 @@ export interface Language {
   /** Subject pronouns native speakers usually leave out; sentences spelling them out sound stiff (data pipeline). */
   droppedPronouns: string[]
   /**
-   * Definite articles by gender, used for noun display and gender quizzes (German adds neuter). Languages without
-   * articles (Russian) leave this out; the gender quiz then asks for the gender by name.
+   * Definite articles by gender, shown before nouns (German adds neuter). Languages without articles (Russian) leave
+   * this out.
    */
   articles?: { m: string; f: string; n?: string }
   /**
@@ -196,7 +196,7 @@ export const LANGUAGES: Record<string, Language> = {
     greeting: "Привет!",
     // Russian usually keeps the subject pronoun (Я хочу есть), unlike Spanish.
     droppedPronouns: [],
-    // No articles: the gender quiz asks masculine / feminine / neuter.
+    // No articles: nouns show their gender by name.
     pastLabels: { m: "он", f: "она", n: "оно", p: "они" },
     personLabels: {
       "1s": "я",

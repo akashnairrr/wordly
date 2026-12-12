@@ -17,7 +17,7 @@ const SOURCES = [
     ),
   },
   {
-    title: "Meanings, forms and conjugations",
+    title: "Meanings, forms, conjugations, synonyms and word origins",
     body: (
       <>
         <Link href="https://en.wiktionary.org/">Wiktionary</Link> contributors, via the{" "}
@@ -41,6 +41,15 @@ const SOURCES = [
         <Link href="https://tatoeba.org/">Tatoeba</Link> contributors, via{" "}
         <Link href="https://www.manythings.org/anki/">manythings.org</Link>. Sentences CC BY 2.0 FR; recordings under
         each contributor&apos;s licence.
+      </>
+    ),
+  },
+  {
+    title: "Words outside the word bank",
+    body: (
+      <>
+        Looked up live in <Link href="https://en.wiktionary.org/">Wiktionary</Link> (CC BY-SA 4.0); English searches and
+        the Translate page use <Link href="https://www.deepl.com/">DeepL</Link>.
       </>
     ),
   },

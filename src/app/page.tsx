@@ -1,43 +1,49 @@
 import Box from "@mui/material/Box"
 import Typography from "@mui/material/Typography"
-import { DarkModeToggle } from "@/components/dark-mode-toggle"
+import { Header } from "@/components/header"
 import { TextLink } from "@/components/links"
 import { VersionChip } from "@/components/version-chip"
-import { C, columnSx, displayFontSx, RADIUS } from "@/theme"
-import { LanguageStart } from "./language-start"
+import { C, columnSx, labelSx } from "@/theme"
+import { DailyPreview, HomeSearch, LanguageList } from "./home-widgets"
 
-export default function LanguagePicker() {
+export default function Home() {
   return (
-    <Box component="main" sx={{ ...columnSx, pb: 6 }}>
-      <Box component="section" sx={{ pt: "calc(40px + env(safe-area-inset-top))", pb: 4 }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 5 }}>
-          <Box component="p" sx={{ ...displayFontSx, fontSize: 28, color: C.venice, m: 0 }}>
-            wordly
+    <>
+      <Header />
+      <Box component="main" sx={{ ...columnSx, pb: 8 }}>
+        <Box component="section" sx={{ pt: { xs: 5, sm: 9 }, pb: { xs: 4, sm: 6 }, textAlign: { sm: "center" } }}>
+          <Typography variant="h1" sx={{ fontSize: "clamp(40px, 8vw, 68px)", maxWidth: "14ch", mx: { sm: "auto" } }}>
+            Look up any word.
+          </Typography>
+          <Box component="p" sx={{ fontSize: 19, maxWidth: "48ch", mt: 2, mb: 4, mx: { sm: "auto" }, color: C.muted }}>
+            A word bank for five languages: meanings, synonyms, opposites, forms, native pronunciation and real
+            sentences. Type in the language or in English.
           </Box>
-          <DarkModeToggle />
+          <Box sx={{ maxWidth: 680, mx: "auto" }}>
+            <HomeSearch />
+          </Box>
         </Box>
-        <Typography variant="h1" sx={{ fontSize: "clamp(44px, 10vw, 80px)", maxWidth: "12ch" }}>
-          Learn the words people actually say.
-        </Typography>
-        <Box component="p" sx={{ fontSize: 19, maxWidth: "50ch", mt: 2.5, mb: 0, color: C.muted }}>
-          The most common spoken words of a language, one small lesson at a time: what they mean, how native speakers
-          say them, how they change, and how they&apos;re used in real sentences.
-        </Box>
-      </Box>
 
-      <Box
-        component="section"
-        sx={{ bgcolor: C.tintSoft, boxShadow: `inset 0 0 0 2px ${C.rock}`, borderRadius: `${RADIUS}px`, p: 3 }}
-      >
-        <Typography variant="h2" sx={{ fontSize: 22 }}>
-          Choose a language
-        </Typography>
-        <LanguageStart />
-        <Typography variant="body2" sx={{ color: C.venice }}>
-          More languages are on the way. <TextLink href="/about/">Data sources & credits</TextLink>{" "}
-          <VersionChip sx={{ ml: 0.5 }} />
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.1fr) minmax(0, 1fr)" },
+            gap: 3,
+            alignItems: "start",
+          }}
+        >
+          <DailyPreview />
+          <Box component="section">
+            <Box sx={{ ...labelSx, mb: 1.5 }}>Dictionaries</Box>
+            <LanguageList />
+          </Box>
+        </Box>
+
+        <Typography variant="body2" sx={{ mt: 6, textAlign: "center" }}>
+          <TextLink href="/about/">Data sources & credits</TextLink> ·{" "}
+          <TextLink href="/changelog/">What&apos;s new</TextLink> <VersionChip sx={{ ml: 0.5 }} />
         </Typography>
       </Box>
-    </Box>
+    </>
   )
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Fraunces, Jost } from "next/font/google"
+import { Fraunces, Inter } from "next/font/google"
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript"
 import { ThemeRegistry } from "@/components/theme-registry"
 import { LIGHT } from "@/theme"
@@ -10,12 +10,12 @@ const display = Fraunces({
   axes: ["SOFT", "WONK", "opsz"],
   variable: "--font-display",
 })
-const body = Jost({ subsets: ["latin", "latin-ext"], variable: "--font-body" })
+const body = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-body" })
 
 export const metadata: Metadata = {
   title: "Wordly",
   description:
-    "Learn the most common words of a language in context: meanings, native pronunciation, conjugations, gendered forms and real sentences.",
+    "A word bank for Spanish, French, German, Italian and Russian: meanings, synonyms, translations, pronunciation and real sentences, plus five new words every day.",
 }
 
 export const viewport: Viewport = {
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   // Light by default; switching to dark with the toggle changes the page, not the browser bar.
-  themeColor: LIGHT.merino,
+  themeColor: LIGHT.bg,
   colorScheme: "light dark",
 }
 

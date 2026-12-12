@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { afterEach, describe, it } from "node:test"
-import { translate } from "./actions"
+import { translate, translateWord } from "./actions"
 
 const realFetch = globalThis.fetch
 
@@ -55,5 +55,21 @@ describe("translate", () => {
     process.env.DEEPL_AUTH_KEY = "k"
     fakeDeepL(() => [], 456)
     assert.deepEqual(await translate("Hello", "de"), { error: "The monthly translation limit is used up." })
+  })
+})
+
+describe("translateWord", () => {
+  it("translates one English word into the language, without trailing punctuation", async () => {
+    process.env.DEEPL_AUTH_KEY = "k:fx"
+    const calls = fakeDeepL(() => ["casa."])
+    assert.deepEqual(await translateWord(" house ", "es"), { text: "casa" })
+    assert.deepEqual(calls[0]!.body.text, ["house"])
+    assert.equal(calls[0]!.body.target_lang, "ES")
+  })
+
+  it("needs a key and a short word", async () => {
+    assert.ok("error" in (await translateWord("house", "es")), "no key")
+    process.env.DEEPL_AUTH_KEY = "k:fx"
+    assert.ok("error" in (await translateWord("a".repeat(61), "es")), "too long")
   })
 })

@@ -70,6 +70,13 @@ export interface Word {
   aspect?: "imperfective" | "perfective"
   aspectPartner?: string
   examples: Example[]
+  /** Thesaurus (Wiktionary, via scripts/build-data/enrich.ts): words in our list come first. */
+  synonyms?: string[]
+  antonyms?: string[]
+  /** Related and derived words (casa → casita, ama de casa). */
+  related?: string[]
+  /** Word origin, one short paragraph. */
+  etymology?: string
 }
 
 /** One row of public/data/<lang>/index.json. */
@@ -84,36 +91,10 @@ export interface IndexEntry {
 }
 
 export interface Settings {
-  sessionSize: number
   /** Words per page on the word list. */
   pageSize: number
   voiceURI?: string
   rate: number
-  /** Quiz sound effects. */
-  sound: boolean
   /** Example sentences show every word's meaning as a pill, instead of on hover or tap. */
   showMeanings?: boolean
-}
-
-export interface WordProgress {
-  learnedAt: string
-  /** Last time the word appeared in a finished lesson or review. */
-  reviewedAt?: string
-  correct: number
-  wrong: number
-}
-
-export interface Progress {
-  version: 1
-  settings: Settings
-  learned: Record<string, WordProgress>
-  /** Words the learner chose to skip (id → when). Never offered as new words; can be un-skipped. */
-  skipped: Record<string, string>
-  /** Course units whose final quiz is taken (unit number → when). */
-  unitsDone: Record<string, string>
-  history: { date: string; words: string[]; score: number; total: number; kind?: "lesson" | "review" }[]
-  streak: number
-  /** Points earned in quizzes, all time. */
-  xp: number
-  lastDay: string | null
 }

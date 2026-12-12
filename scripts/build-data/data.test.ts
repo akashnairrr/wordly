@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, it } from "node:test"
 import type { IndexEntry, Word } from "../../src/lib/types"
-import { UNITS } from "../../src/lib/units"
+import { UNITS } from "./curriculum/units"
 import { allForms, tokenize } from "../../src/lib/words"
 import { CURRICULA } from "./curriculum"
 

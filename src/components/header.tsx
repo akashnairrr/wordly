@@ -8,125 +8,124 @@ import SvgIcon from "@mui/material/SvgIcon"
 import Toolbar from "@mui/material/Toolbar"
 import NextLink from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { getLanguage } from "@/lib/languages"
-import { saveLastLanguage } from "@/lib/last-language"
-import { C, columnSx, displayFontSx, NAV_WIDTH, shellSx, Z } from "@/theme"
-import { ConfirmModal } from "./confirm-dialog"
+import { useEffect, useState, useSyncExternalStore } from "react"
+import { LANGUAGE_LIST } from "@/lib/languages"
+import { readLastLanguage, saveLastLanguage } from "@/lib/last-language"
+import { C, columnSx, displayFontSx, Z } from "@/theme"
 import { DarkModeToggle } from "./dark-mode-toggle"
 import { LanguageSelect } from "./language-select"
+import { noSubscribe } from "./links"
 import { VersionChip } from "./version-chip"
 
-// The bar: 60px toolbar plus its 1px border, under the notch.
-const BAR_HEIGHT = "calc(61px + env(safe-area-inset-top))"
-
 interface HeaderProps {
-  lang: string
+  /** The page's language; pages without one (home, Today) use the language picked last. */
+  lang?: string
 }
 
-export function Header({ lang }: HeaderProps) {
+/** The language a page without one links to: the last one used, else the first offered. */
+function useNavLang(lang?: string): string {
+  const saved = useSyncExternalStore(noSubscribe, readLastLanguage, () => null)
+  return lang ?? saved ?? LANGUAGE_LIST[0]!.code
+}
+
+export function Header({ lang: pageLang }: HeaderProps) {
   const router = useRouter()
   const path = usePathname()
-  // Language picked in the switcher, waiting for confirmation.
-  const [switchTo, setSwitchTo] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(null)
+  const navLang = useNavLang(pageLang)
+  const lang = pageLang ?? picked ?? navLang
   const [menuOpen, setMenuOpen] = useState(false)
-  const inLesson = path.startsWith(`/${lang}/session`)
 
-  // Every language page remembers its language for the next visit to the landing page.
-  useEffect(() => saveLastLanguage(lang), [lang])
+  // Every language page remembers its language for the pages that don't have one.
+  useEffect(() => {
+    if (pageLang) saveLastLanguage(pageLang)
+  }, [pageLang])
+
+  // Switching language keeps you on the same kind of page (translate, basics…); a word goes back to the dictionary.
+  const switchTo = (to: string) => {
+    saveLastLanguage(to)
+    setPicked(to)
+    if (!pageLang || to === pageLang) return
+    const page = path.slice(`/${pageLang}/`.length)
+    router.push(/^(word|lookup)/.test(page) ? `/${to}/` : `/${to}/${page}`)
+  }
+
   return (
     <AppBar
       position="sticky"
       elevation={0}
       color="inherit"
-      sx={{ zIndex: Z.header, bgcolor: C.merino, borderBottom: `1px solid ${C.line}`, pt: "env(safe-area-inset-top)" }}
+      sx={{
+        zIndex: Z.header,
+        bgcolor: "color-mix(in srgb, var(--c-bg) 88%, transparent)",
+        backdropFilter: "saturate(1.4) blur(12px)",
+        borderBottom: `1px solid ${C.line}`,
+        pt: "env(safe-area-inset-top)",
+      }}
     >
-      <Toolbar disableGutters sx={{ ...columnSx, ...shellSx, width: "100%", minHeight: 60, gap: 1 }}>
+      <Toolbar disableGutters sx={{ ...columnSx, width: "100%", minHeight: 64, gap: 1 }}>
         <IconButton
           onClick={() => setMenuOpen(true)}
           aria-label="Menu"
           aria-expanded={menuOpen}
-          sx={{ display: { md: "none" }, ml: -1, color: C.venice }}
+          sx={{ display: { md: "none" }, ml: -1, color: C.ink }}
         >
           <MenuIcon />
         </IconButton>
         <Box
           component={NextLink}
           href="/"
-          sx={{ ...displayFontSx, fontSize: 26, color: C.venice, textDecoration: "none", lineHeight: 1, mr: "auto" }}
+          sx={{ ...displayFontSx, fontSize: 24, color: C.ink, textDecoration: "none", lineHeight: 1, mr: 2 }}
         >
           wordly
         </Box>
-        <LanguageSelect size="small" value={lang} onChange={(to) => to !== lang && setSwitchTo(to)} />
+        <Box sx={{ display: { xs: "none", md: "block" }, mr: "auto" }}>
+          <NavLinks lang={lang} row />
+        </Box>
+        <Box sx={{ flex: 1, display: { md: "none" } }} />
+        <LanguageSelect size="small" value={lang} onChange={switchTo} />
         <DarkModeToggle />
         <Drawer
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
           sx={{ display: { md: "none" } }}
-          slotProps={{ paper: { sx: { width: 260, bgcolor: C.merino, pt: "env(safe-area-inset-top)" } } }}
+          slotProps={{ paper: { sx: { width: 260, bgcolor: C.bg, pt: "env(safe-area-inset-top)" } } }}
         >
-          <Box sx={{ ...displayFontSx, fontSize: 26, color: C.venice, px: 2.5, py: 2.25 }}>wordly</Box>
+          <Box sx={{ ...displayFontSx, fontSize: 24, color: C.ink, px: 2.5, py: 2.25 }}>wordly</Box>
           <NavLinks lang={lang} onNavigate={() => setMenuOpen(false)} />
           <VersionChip sx={{ alignSelf: "flex-start", mt: 3, ml: 2 }} />
         </Drawer>
-        {switchTo && (
-          <ConfirmModal
-            open
-            onClose={() => setSwitchTo(null)}
-            title={`Switch to ${getLanguage(switchTo).name}?`}
-            body={
-              <>
-                You&apos;ll go to the {getLanguage(switchTo).name} home page. Your {getLanguage(lang).name} progress
-                stays saved{inLesson ? ", but the lesson you're in now won't be" : ""}.
-              </>
-            }
-            confirmLabel={`Switch to ${getLanguage(switchTo).nativeName}`}
-            onConfirm={() => router.push(`/${switchTo}/`)}
-          />
-        )}
       </Toolbar>
     </AppBar>
   )
 }
 
-/** The page links down the left on desktop; below md they live in the header's drawer instead. */
-export function SideNav({ lang }: HeaderProps) {
-  return (
-    <Box
-      sx={{
-        display: { xs: "none", md: "block" },
-        width: NAV_WIDTH,
-        flexShrink: 0,
-        position: "sticky",
-        top: BAR_HEIGHT,
-        alignSelf: "flex-start",
-        pt: 3,
-        pl: "max(8px, env(safe-area-inset-left))",
-      }}
-    >
-      <NavLinks lang={lang} />
-      <VersionChip sx={{ mt: 3, ml: 2 }} />
-    </Box>
-  )
-}
-
 interface NavLinksProps {
   lang: string
+  /** In the header bar rather than the drawer. */
+  row?: boolean
   onNavigate?: () => void
 }
 
-function NavLinks({ lang, onNavigate }: NavLinksProps) {
+function NavLinks({ lang, row = false, onNavigate }: NavLinksProps) {
   const path = usePathname().replace(/\/?$/, "/")
   const links = [
-    { href: `/${lang}/`, label: "Today", active: path === `/${lang}/` || path.startsWith(`/${lang}/session`) },
-    { href: `/${lang}/words/`, label: "Words", active: path.startsWith(`/${lang}/word`) },
-    { href: `/${lang}/basics/`, label: "Basics", active: path.startsWith(`/${lang}/basics`) },
+    { href: "/daily/", label: "Today", active: path === "/daily/" },
+    {
+      href: `/${lang}/`,
+      label: "Dictionary",
+      active: path === `/${lang}/` || path.startsWith(`/${lang}/word`) || path.startsWith(`/${lang}/lookup`),
+    },
     { href: `/${lang}/translate/`, label: "Translate", active: path.startsWith(`/${lang}/translate`) },
-    { href: `/${lang}/progress/`, label: "Progress", active: path.startsWith(`/${lang}/progress`) },
+    { href: `/${lang}/basics/`, label: "Basics", active: path.startsWith(`/${lang}/basics`) },
+    { href: `/${lang}/settings/`, label: "Settings", active: path.startsWith(`/${lang}/settings`) },
   ]
   return (
     <Box component="nav" aria-label="Main">
-      <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 0.5 }}>
+      <Box
+        component="ul"
+        sx={{ listStyle: "none", m: 0, p: row ? 0 : "0 12px", display: row ? "flex" : "grid", gap: 0.5 }}
+      >
         {links.map((l) => (
           <li key={l.href}>
             <Box
@@ -136,21 +135,15 @@ function NavLinks({ lang, onNavigate }: NavLinksProps) {
               aria-current={l.active ? "page" : undefined}
               sx={{
                 display: "block",
-                px: 2,
-                py: 1.25,
-                mr: { xs: 1.5, md: 2 },
-                borderRadius: "0 999px 999px 0",
-                fontSize: 17,
+                px: row ? 1.5 : 2,
+                py: row ? 0.75 : 1.25,
+                borderRadius: 999,
+                fontSize: row ? 15 : 17,
                 fontWeight: 500,
                 color: C.muted,
                 textDecoration: "none",
-                "&:hover": { color: C.venice, bgcolor: C.tintSoft },
-                "&[aria-current=page]": {
-                  color: C.venice,
-                  fontWeight: 600,
-                  bgcolor: C.tintSoft,
-                  boxShadow: `inset 3px 0 0 ${C.rock}`,
-                },
+                "&:hover": { color: C.ink, bgcolor: C.line },
+                "&[aria-current=page]": { color: C.ink, fontWeight: 600, bgcolor: C.surface, boxShadow: C.shadow },
               }}
             >
               {l.label}

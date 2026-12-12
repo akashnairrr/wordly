@@ -1,6 +1,6 @@
 {
   "name": "wordly",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "data": "tsx scripts/build-data/index.ts",
+    "enrich": "tsx scripts/build-data/enrich.ts",
     "vet": "tsx scripts/vet-examples.ts",
     "test": "tsx --test \"scripts/**/*.test.ts\" \"src/**/*.test.ts\"",
     "coverage": "tsx --test --experimental-test-coverage --test-coverage-exclude=\"**/*.test.ts\" --test-coverage-exclude=\"**/node_modules/**\" \"scripts/**/*.test.ts\" \"src/**/*.test.ts\"",

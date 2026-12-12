@@ -6,7 +6,7 @@ import Tooltip from "@mui/material/Tooltip"
 import { type ReactNode, useState } from "react"
 import type { Example, Word } from "@/lib/types"
 import { allForms } from "@/lib/words"
-import { useProgress } from "@/hooks/use-progress"
+import { useSettings } from "@/hooks/use-settings"
 import { C } from "@/theme"
 import { SpeakButton } from "./speak-button"
 
@@ -15,7 +15,7 @@ const SHOWN = 2
 
 // Colour pairs (word background / meaning text), each 5:1 or better on the page background in both schemes.
 export const COLORS = [
-  { bg: C.tintSoft, fg: C.venice },
+  { bg: C.tintSoft, fg: C.ink },
   { bg: C.orangeSoft, fg: C.orange },
   { bg: C.greenSoft, fg: C.green },
   { bg: C.purpleSoft, fg: C.purple },
@@ -221,9 +221,9 @@ interface ExampleListProps {
 }
 
 export function ExampleList({ word, lang }: ExampleListProps) {
-  const [progress, update] = useProgress(lang)
+  const [settings, update] = useSettings(lang)
   const [all, setAll] = useState(false)
-  const pills = !!progress?.settings.showMeanings
+  const pills = !!settings?.showMeanings
   if (!word.examples.length)
     return (
       <Box component="p" sx={{ fontSize: 14, color: C.muted }}>
@@ -236,13 +236,7 @@ export function ExampleList({ word, lang }: ExampleListProps) {
   return (
     <>
       <FormControlLabel
-        control={
-          <Switch
-            size="small"
-            checked={pills}
-            onChange={(e) => update((p) => ({ ...p, settings: { ...p.settings, showMeanings: e.target.checked } }))}
-          />
-        }
+        control={<Switch size="small" checked={pills} onChange={(e) => update({ showMeanings: e.target.checked })} />}
         label="Show all meanings"
         sx={{ mb: 0.5, "& .MuiFormControlLabel-label": { fontSize: 14, color: C.muted } }}
       />

@@ -10,6 +10,19 @@ export interface Release {
 
 export const CHANGELOG: [Release, ...Release[]] = [
   {
+    version: "0.3",
+    date: "2026-12-12",
+    changes: [
+      "Wordly is now a word bank: lessons, quizzes and levels are gone.",
+      "Search in the language or in English: “house” and “casa” both find casa.",
+      "Every word now shows synonyms, opposites, words with a similar meaning, related words and where the word comes from.",
+      "Words outside the 5,000 in the word bank are looked up online, and English words are translated.",
+      "Today: five new words a day from every language. Tap Got it and a word never comes back; skip it and it may turn up another day.",
+      "A new look, with a lighter, calmer design and a search on the home page.",
+      "A Settings page for the voice and speed of the pronunciation.",
+    ],
+  },
+  {
     version: "0.2",
     date: "2026-11-10",
     changes: [

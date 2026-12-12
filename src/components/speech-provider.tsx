@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import { getLanguage } from "@/lib/languages"
 import { playRecording, RATES, speak, voicesFor } from "@/lib/speech"
-import { useProgress } from "@/hooks/use-progress"
+import { useSettings } from "@/hooks/use-settings"
 
 interface SayOptions {
   slow?: boolean
@@ -29,7 +29,7 @@ interface SpeechProviderProps {
 
 export function SpeechProvider({ lang, children }: SpeechProviderProps) {
   const language = getLanguage(lang)
-  const [progress] = useProgress(lang)
+  const [settings] = useSettings(lang)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[] | null>(null)
 
   useEffect(() => {
@@ -40,8 +40,8 @@ export function SpeechProvider({ lang, children }: SpeechProviderProps) {
     }
   }, [language])
 
-  const voiceURI = progress?.settings.voiceURI
-  const rate = progress?.settings.rate ?? RATES.normal
+  const voiceURI = settings?.voiceURI
+  const rate = settings?.rate ?? RATES.normal
   // voicesFor() sorts most natural first, so [0] is the best default.
   const voice = voices?.find((v) => v.voiceURI === voiceURI) ?? voices?.[0]
 
