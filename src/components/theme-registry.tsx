@@ -14,8 +14,8 @@ interface ThemeRegistryProps {
 export function ThemeRegistry({ children }: ThemeRegistryProps) {
   return (
     <AppRouterCacheProvider>
-      {/* Light unless the user switched to dark; must match InitColorSchemeScript in the root layout. */}
-      <ThemeProvider theme={theme} defaultMode="light">
+      {/* The device's setting until the user picks light or dark (then saved); must match InitColorSchemeScript. */}
+      <ThemeProvider theme={theme} defaultMode="system">
         {/* Sets color-scheme, so form controls and scrollbars match the page. */}
         <CssBaseline enableColorScheme />
         <TabIcon />
