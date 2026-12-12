@@ -240,7 +240,11 @@ export function WordCard({ word, lang }: WordCardProps) {
         <Link component={NextLink} href={`/${lang}/translate/`}>
           Translate a sentence
         </Link>
-        <Link href={`https://en.wiktionary.org/wiki/${encodeURIComponent(word.lemma)}#${language.name}`}>
+        <Link
+          href={`https://en.wiktionary.org/wiki/${encodeURIComponent(word.lemma)}#${language.name}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Full entry on Wiktionary
         </Link>
       </Box>

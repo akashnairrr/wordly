@@ -4,7 +4,7 @@ import { DarkModeToggle } from "@/components/dark-mode-toggle"
 import { Flag } from "@/components/flag"
 import { ButtonLink, TextLink } from "@/components/links"
 import { LANGUAGE_LIST } from "@/lib/languages"
-import { C, columnSx, displayFontSx } from "@/theme"
+import { C, columnSx, displayFontSx, logoSx } from "@/theme"
 
 export const metadata = { title: "Page not found · Wordly" }
 
@@ -21,7 +21,7 @@ export default function NotFound() {
           mb: 5,
         }}
       >
-        <TextLink href="/" underline="none" sx={{ ...displayFontSx, fontSize: 28, color: C.ink }}>
+        <TextLink href="/" underline="none" sx={{ ...logoSx, fontSize: 28 }}>
           wordly
         </TextLink>
         <DarkModeToggle />

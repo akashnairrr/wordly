@@ -131,7 +131,11 @@ export function OnlineResults({ lang, query }: OnlineResultsProps) {
             </Box>
           ))}
           <Typography variant="body2" sx={{ mt: 2 }}>
-            <Link href={`https://en.wiktionary.org/wiki/${encodeURIComponent(result.query)}#${language.name}`}>
+            <Link
+              href={`https://en.wiktionary.org/wiki/${encodeURIComponent(result.query)}#${language.name}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Full entry on Wiktionary
             </Link>{" "}
             · CC BY-SA

@@ -5,6 +5,8 @@
 // indigo. Token names are roles: bg, surface (cards), ink (text), accent (links, highlights, active states).
 export const LIGHT = {
   bg: "#f4f1ea",
+  // The wordly wordmark: the original Venice Blue, beige in dark mode.
+  logo: "#16587b",
   accent: "#3d4ed8",
   ink: "#1f1d1a",
   surface: "#ffffff",
@@ -36,6 +38,7 @@ export const LIGHT = {
 // Text 14:1 on the background, muted 7:1, every text / soft pair 6:1 or better.
 export const DARK: typeof LIGHT = {
   bg: "#151412",
+  logo: "#ece3cf",
   accent: "#a3adff",
   ink: "#f1ece2",
   surface: "#1f1d1a",
@@ -96,6 +99,16 @@ export const wideColumnSx = {
   maxWidth: 1200,
   pl: { xs: "max(16px, env(safe-area-inset-left))", md: "max(32px, env(safe-area-inset-left))" },
   pr: { xs: "max(16px, env(safe-area-inset-right))", md: "max(32px, env(safe-area-inset-right))" },
+} as const
+
+/** The wordly wordmark as it was first drawn: soft, wonky Fraunces, extra bold. */
+export const logoSx = {
+  fontFamily: "var(--font-display), Georgia, serif",
+  fontVariationSettings: '"SOFT" 100, "WONK" 1',
+  fontWeight: 800,
+  color: "var(--c-logo)",
+  textDecoration: "none",
+  lineHeight: 1,
 } as const
 
 /** White card on the paper background. */

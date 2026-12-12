@@ -9,7 +9,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { useEffect } from "react"
 import { LANGUAGE_LIST } from "@/lib/languages"
 import { useChosenLanguage } from "@/hooks/use-language"
-import { C, displayFontSx, wideColumnSx, Z } from "@/theme"
+import { C, logoSx, wideColumnSx, Z } from "@/theme"
 import { DarkModeToggle } from "./dark-mode-toggle"
 import { LanguageSelect } from "./language-select"
 
@@ -87,11 +87,7 @@ export function Header({ lang: pageLang }: HeaderProps) {
         }}
       >
         <Toolbar disableGutters sx={{ ...wideColumnSx, width: "100%", minHeight: { xs: 56, md: 64 }, gap: 1 }}>
-          <Box
-            component={NextLink}
-            href="/"
-            sx={{ ...displayFontSx, fontSize: 24, color: C.ink, textDecoration: "none", lineHeight: 1, mr: 2 }}
-          >
+          <Box component={NextLink} href="/" sx={{ ...logoSx, fontSize: 26, mr: 2 }}>
             wordly
           </Box>
           <Box component="nav" aria-label="Main" sx={{ display: { xs: "none", md: "block" }, mr: "auto" }}>
