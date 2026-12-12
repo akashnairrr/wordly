@@ -33,7 +33,28 @@ interface Recognition {
 type RecognitionCtor = new () => Recognition
 const getRecognition = (): RecognitionCtor | undefined => {
   const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
+  // Brave has the API but blocks the Google service behind it, so it always fails with a "network" error.
+  if ((navigator as Navigator & { brave?: unknown }).brave) return undefined
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
+}
+
+/** What went wrong with speech input, in plain words (error codes from the Web Speech API). */
+function micErrorMessage(code: string): string {
+  switch (code) {
+    case "not-allowed":
+    case "service-not-allowed":
+      return "Microphone access is blocked for this site. Allow it in your browser's site settings and try again."
+    case "audio-capture":
+      return "No microphone was found."
+    case "no-speech":
+      return "Didn't hear anything. Try again and speak after the mic turns dark."
+    case "network":
+      return "Speech input isn't working in this browser right now. Chrome supports it best."
+    case "language-not-supported":
+      return "This browser can't listen in that language."
+    default:
+      return "Didn't catch that. Try again."
+  }
 }
 
 const bigTextSx = { fontSize: { xs: 24, md: 28 }, fontWeight: 600, lineHeight: 1.35 } as const
@@ -55,6 +76,7 @@ export function TranslateView({ lang }: TranslateViewProps) {
   const [pending, startTransition] = useTransition()
   const [listening, setListening] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [micBroken, setMicBroken] = useState(false)
   const recognition = useRef<Recognition | null>(null)
   // Only the browser knows whether speech recognition exists; the static HTML leaves the mic out.
   const SpeechRec = useSyncExternalStore(noSubscribe, getRecognition, () => undefined)
@@ -111,13 +133,21 @@ export function TranslateView({ lang }: TranslateViewProps) {
       heard = Array.from(e.results, (r) => r[0]?.transcript ?? "").join("")
       setText(heard.slice(0, MAX_CHARS))
     }
-    rec.onerror = (e) =>
-      setMicError(e.error === "not-allowed" ? "Microphone access is blocked for this site." : "Didn't catch that.")
+    rec.onerror = (e) => {
+      setMicError(micErrorMessage(e.error))
+      // The speech service itself is unreachable: hide the mic rather than offer a button that can't work.
+      if (e.error === "network") setMicBroken(true)
+    }
     rec.onend = () => setListening(false)
     recognition.current = rec
     setMicError(null)
     setListening(true)
-    rec.start()
+    try {
+      rec.start()
+    } catch {
+      setListening(false)
+      setMicError(micErrorMessage(""))
+    }
   }
 
   const current = result && result.for === `${from}:${text.trim()}` ? result : null
@@ -163,7 +193,7 @@ export function TranslateView({ lang }: TranslateViewProps) {
             }}
           />
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
-            {SpeechRec && (
+            {SpeechRec && !micBroken && (
               <IconButton
                 onClick={toggleMic}
                 aria-pressed={listening}
