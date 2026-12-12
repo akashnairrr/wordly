@@ -250,8 +250,10 @@ export function WordCard({ word, lang }: WordCardProps) {
       </Box>
       {available === false && (
         <Typography variant="body2" sx={{ mt: 2 }}>
-          Words without a native recording use your browser&apos;s {language.name} voice, and none is installed. Add one
-          in your system&apos;s speech settings.
+          Words without a native recording use your browser&apos;s {language.name} voice, and none is installed.{" "}
+          <Link component={NextLink} href={`/${lang}/settings/#voice`}>
+            How to add one
+          </Link>
         </Typography>
       )}
     </Paper>

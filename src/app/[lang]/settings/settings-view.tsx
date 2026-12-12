@@ -11,6 +11,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup"
 import Typography from "@mui/material/Typography"
 import { TextLink } from "@/components/links"
 import { useSpeech } from "@/components/speech-provider"
+import { VoiceHelp } from "@/components/voice-help"
 import { getLanguage } from "@/lib/languages"
 import { isNaturalVoice, RATES } from "@/lib/speech"
 import { useSettings } from "@/hooks/use-settings"
@@ -50,10 +51,13 @@ export function SettingsView({ lang }: SettingsViewProps) {
             recording exists.
           </Box>
           {available === false ? (
-            <Typography variant="body2">
-              This browser has no {language.name} voice installed, so those few will be silent. Add one in your system
-              speech settings, then reload.
-            </Typography>
+            <>
+              <Typography variant="body2">
+                This browser has no {language.name} voice yet, so words without a recording are silent. Here&apos;s how
+                to add one:
+              </Typography>
+              <VoiceHelp language={language.name} />
+            </>
           ) : (
             <>
               <Box sx={{ width: "100%" }}>
