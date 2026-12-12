@@ -11,7 +11,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { LANGUAGE_LIST } from "@/lib/languages"
 import { useChosenLanguage } from "@/hooks/use-language"
-import { C, columnSx, displayFontSx, Z } from "@/theme"
+import { C, displayFontSx, wideColumnSx, Z } from "@/theme"
 import { DarkModeToggle } from "./dark-mode-toggle"
 import { LanguageSelect } from "./language-select"
 import { VersionChip } from "./version-chip"
@@ -55,7 +55,7 @@ export function Header({ lang: pageLang }: HeaderProps) {
         pt: "env(safe-area-inset-top)",
       }}
     >
-      <Toolbar disableGutters sx={{ ...columnSx, width: "100%", minHeight: 64, gap: 1 }}>
+      <Toolbar disableGutters sx={{ ...wideColumnSx, width: "100%", minHeight: 64, gap: 1 }}>
         <IconButton
           onClick={() => setMenuOpen(true)}
           aria-label="Menu"

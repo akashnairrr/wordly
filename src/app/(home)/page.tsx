@@ -21,17 +21,17 @@ export default function Home() {
           textAlign: "center",
         }}
       >
-        <Typography variant="h1" sx={{ fontSize: "clamp(40px, 8vw, 68px)", maxWidth: "14ch", mx: "auto" }}>
+        <Typography variant="h1" sx={{ fontSize: "clamp(40px, 7vw, 88px)", maxWidth: "16ch", mx: "auto" }}>
           Look up any word.
         </Typography>
         <Box
           component="p"
-          sx={{ fontSize: { xs: 17, sm: 19 }, maxWidth: "44ch", mt: 2, mb: 4, mx: "auto", color: C.muted }}
+          sx={{ fontSize: { xs: 17, sm: 20 }, maxWidth: "52ch", mt: 2.5, mb: 5, mx: "auto", color: C.muted }}
         >
           Meanings, synonyms, forms, pronunciation and real sentences in five languages. Type in the language or in
           English.
         </Box>
-        <Box sx={{ maxWidth: 680, mx: "auto" }}>
+        <Box sx={{ width: "100%", maxWidth: 820, mx: "auto" }}>
           <HomeSearch />
         </Box>
       </Box>

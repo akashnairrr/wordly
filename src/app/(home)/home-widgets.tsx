@@ -60,7 +60,7 @@ export function HomeSearch() {
         onChange={(e) => setQ(e.target.value)}
         placeholder={lang ? `A word in ${getLanguage(lang).name} or English` : "Type a word in any language or English"}
         inputProps={{ "aria-label": "Word to look up", lang: lang ?? undefined }}
-        sx={{ flex: "1 1 200px", px: 1.5, fontSize: 18, minHeight: 44 }}
+        sx={{ flex: "1 1 200px", px: 1.5, fontSize: { xs: 17, sm: 19 }, minHeight: { xs: 44, sm: 52 } }}
       />
       <Button type="submit" sx={{ flex: { xs: "1 1 100%", sm: "0 0 auto" } }}>
         Look up

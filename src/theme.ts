@@ -90,6 +90,14 @@ export const columnSx = {
   pr: "max(16px, env(safe-area-inset-right))",
 } as const
 
+/** Wider frame for the header and the home page, so big screens aren't mostly empty sides. */
+export const wideColumnSx = {
+  ...columnSx,
+  maxWidth: 1200,
+  pl: { xs: "max(16px, env(safe-area-inset-left))", md: "max(32px, env(safe-area-inset-left))" },
+  pr: { xs: "max(16px, env(safe-area-inset-right))", md: "max(32px, env(safe-area-inset-right))" },
+} as const
+
 /** White card on the paper background. */
 export const cardSx = {
   bgcolor: "var(--c-surface)",
