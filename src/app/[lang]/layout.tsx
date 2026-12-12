@@ -21,7 +21,13 @@ export default async function LanguageLayout({ children, params }: LayoutProps<"
   return (
     <SpeechProvider lang={lang}>
       <Header lang={lang} />
-      <Box component="main" sx={{ ...columnSx, pb: "calc(56px + env(safe-area-inset-bottom))" }}>
+      <Box
+        component="main"
+        sx={{
+          ...columnSx,
+          pb: { xs: "calc(100px + env(safe-area-inset-bottom))", md: "calc(56px + env(safe-area-inset-bottom))" },
+        }}
+      >
         {children}
       </Box>
     </SpeechProvider>

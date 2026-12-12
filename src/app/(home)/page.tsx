@@ -8,7 +8,17 @@ import { HomeSearch } from "./home-widgets"
 export default function Home() {
   return (
     // One screen tall: the search sits in the middle (a little above centre), the links at the very bottom.
-    <Box sx={{ minHeight: "calc(100dvh - 65px - env(safe-area-inset-top))", display: "flex", flexDirection: "column" }}>
+    <Box
+      sx={{
+        minHeight: {
+          // Phones also have the tab bar at the bottom.
+          xs: "calc(100dvh - 57px - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom))",
+          md: "calc(100dvh - 65px - env(safe-area-inset-top))",
+        },
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
       <Box
         component="section"
         sx={{
@@ -38,7 +48,7 @@ export default function Home() {
       <Typography
         variant="body2"
         component="footer"
-        sx={{ py: 3, pb: "calc(24px + env(safe-area-inset-bottom))", textAlign: "center" }}
+        sx={{ py: 3, pb: { xs: 2, md: "calc(24px + env(safe-area-inset-bottom))" }, textAlign: "center" }}
       >
         <TextLink href="/about/">Data sources & credits</TextLink> ·{" "}
         <TextLink href="/changelog/">What&apos;s new</TextLink> <VersionChip sx={{ ml: 0.5 }} />
