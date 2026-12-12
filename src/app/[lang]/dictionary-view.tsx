@@ -23,7 +23,7 @@ import type { Pos } from "@/lib/types"
 import { useIndex } from "@/hooks/use-index"
 import { useSettings } from "@/hooks/use-settings"
 import { wordHref } from "@/lib/words"
-import { C, displayFontSx, labelSx, numSx } from "@/theme"
+import { C, displayFontSx, labelSx } from "@/theme"
 import { OnlineResults } from "./lookup/lookup-view"
 
 const PAGE_SIZES = [25, 50, 100]
@@ -255,13 +255,6 @@ export function DictionaryView({ lang }: DictionaryViewProps) {
                   sx={{ fontSize: 13, color: C.muted, flexShrink: 0, display: { xs: "none", sm: "inline" } }}
                 >
                   {POS_LABELS[w.pos]}
-                </Box>
-                <Box
-                  component="span"
-                  title="Rank among the most spoken words"
-                  sx={{ ...numSx, fontSize: 12, color: C.muted, width: "5ch", textAlign: "right", flexShrink: 0 }}
-                >
-                  #{w.rank}
                 </Box>
               </Box>
               {available && (

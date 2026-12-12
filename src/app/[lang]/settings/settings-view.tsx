@@ -2,11 +2,9 @@
 
 import Box from "@mui/material/Box"
 import Button from "@mui/material/Button"
-import FormControlLabel from "@mui/material/FormControlLabel"
 import Paper from "@mui/material/Paper"
 import Skeleton from "@mui/material/Skeleton"
 import Stack from "@mui/material/Stack"
-import Switch from "@mui/material/Switch"
 import TextField from "@mui/material/TextField"
 import ToggleButton from "@mui/material/ToggleButton"
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup"
@@ -105,18 +103,6 @@ export function SettingsView({ lang }: SettingsViewProps) {
             </>
           )}
         </Stack>
-      </Paper>
-
-      <Box component="h2" sx={{ ...labelSx, mt: 4, mb: 1.5 }}>
-        Example sentences
-      </Box>
-      <Paper variant="outlined" sx={{ p: 3 }}>
-        <FormControlLabel
-          control={
-            <Switch checked={!!settings.showMeanings} onChange={(e) => update({ showMeanings: e.target.checked })} />
-          }
-          label="Show every word's meaning under the sentence (instead of on hover or tap)"
-        />
       </Paper>
 
       <Typography variant="body2" sx={{ mt: 4 }}>

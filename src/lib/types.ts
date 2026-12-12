@@ -95,6 +95,4 @@ export interface Settings {
   pageSize: number
   voiceURI?: string
   rate: number
-  /** Example sentences show every word's meaning as a pill, instead of on hover or tap. */
-  showMeanings?: boolean
 }

@@ -10,7 +10,7 @@ import { similarMeaning } from "@/lib/search"
 import type { IndexEntry, Word } from "@/lib/types"
 import { wordHref } from "@/lib/words"
 import { useIndex } from "@/hooks/use-index"
-import { C, labelSx, numSx } from "@/theme"
+import { C, labelSx } from "@/theme"
 import { ConjugationTable } from "./conjugation-table"
 import { ExampleList } from "./example-list"
 import { Flag } from "./flag"
@@ -143,9 +143,6 @@ export function WordCard({ word, lang }: WordCardProps) {
               )}
             </span>
           )}
-          <Box component="span" sx={numSx} title="Rank among the most spoken words">
-            · #{word.rank} most common
-          </Box>
         </Box>
         <Typography
           component="h1"
