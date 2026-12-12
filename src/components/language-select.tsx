@@ -14,6 +14,8 @@ interface LanguageSelectProps {
   /** "large" for the landing page, "small" for the header (flag only below desktop width). */
   size?: "large" | "small"
   sx?: SelectProps["sx"]
+  /** No language picked: cycle through them (the home search) instead of showing an empty picker. */
+  rotate?: boolean
   /** Controlled menu, so a page can open it (e.g. Look up with no language picked). */
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -70,7 +72,15 @@ function RotatingLanguage({ large }: { large: boolean }) {
 }
 
 /** Dropdown of languages with their flags; native name first, English name alongside in the menu. */
-export function LanguageSelect({ value, onChange, size = "large", sx, open, onOpenChange }: LanguageSelectProps) {
+export function LanguageSelect({
+  value,
+  onChange,
+  size = "large",
+  sx,
+  rotate = false,
+  open,
+  onOpenChange,
+}: LanguageSelectProps) {
   const large = size === "large"
   return (
     <Select
@@ -86,7 +96,21 @@ export function LanguageSelect({ value, onChange, size = "large", sx, open, onOp
       // An empty value (landing page, first visit) shows a prompt instead of a language.
       displayEmpty
       renderValue={(code) => {
-        if (!code) return <RotatingLanguage large={large} />
+        if (!code)
+          return rotate ? (
+            <RotatingLanguage large={large} />
+          ) : large ? (
+            <Box component="span" sx={{ color: C.muted, fontSize: 20 }}>
+              Pick a language
+            </Box>
+          ) : (
+            // The header stays blank until a language is picked.
+            <Box
+              component="span"
+              aria-label="Pick a language"
+              sx={{ display: "inline-block", minWidth: { xs: 24, md: 72 } }}
+            />
+          )
         const l = getLanguage(code)
         return (
           <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: large ? 1.5 : 1 }}>
@@ -121,7 +145,7 @@ export function LanguageSelect({ value, onChange, size = "large", sx, open, onOp
               "& .MuiSelect-icon": { display: { xs: "none", md: "block" } },
             },
         // The rotating prompt changes width with each name; a floor keeps the row from jumping.
-        !value && { minWidth: { md: 150 } },
+        !value && rotate && { minWidth: { md: 150 } },
         ...(Array.isArray(sx) ? sx : [sx ?? {}]),
       ]}
     >
